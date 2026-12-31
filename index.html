@@ -15,9 +15,6 @@ button{border:0;border-radius:13px;background:var(--green);color:#102018;font-si
 .chart{height:170px;display:flex;align-items:end;gap:7px;padding:10px 0 0}.barwrap{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;min-width:0}.bar{width:100%;max-width:25px;border-radius:6px 6px 2px 2px;background:#3e8e68;min-height:2px}.bar.today{background:var(--green)}.barlabel{font-size:10px;color:var(--muted)}.barvalue{font-size:9px;color:var(--muted);white-space:nowrap}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.entrytime{font-size:12px;color:var(--muted);margin-top:4px}.amount{font-weight:750;white-space:nowrap;font-size:15px}.row-actions{display:flex;align-items:center;gap:4px;grid-column:1/-1;justify-content:flex-end}.delete{background:transparent;color:var(--red);padding:7px 9px;font-size:12px}.edit{background:transparent;color:var(--green);padding:7px 9px;font-size:12px}.tabs{position:fixed;bottom:0;left:0;right:0;background:#111a17ee;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:2}.tabs button{flex:1;max-width:190px;background:transparent;color:var(--muted);padding:9px 5px;font-size:12px}.tabs button.active{color:var(--green)}.empty{text-align:center;color:var(--muted);padding:20px 4px;font-size:14px}.hidden{display:none!important}.datepick{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;appearance:none;-webkit-appearance:none;background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:12px;border-radius:10px;font:inherit;text-align:center}
 @media(max-width:430px){body{padding-left:12px;padding-right:12px}.card{padding:16px;border-radius:18px}.field,.datepick{width:100%;max-width:100%;min-width:0}.total{font-size:32px}.stat{padding:11px}.stat strong{font-size:17px}.row{gap:7px 8px}.row-actions{justify-content:flex-start}.row-actions button{padding:7px 10px}.field input{font-size:20px}}
-
-.goalbar{height:10px;background:var(--panel2);border-radius:20px;overflow:hidden;margin:12px 0 8px}.goalbar>div{height:100%;background:var(--green);width:0;border-radius:20px}.goalmeta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}.goaledit{display:flex;gap:8px;margin-top:12px}.goaledit input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--text);font:inherit}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calweekday{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}.calday{min-height:57px;background:var(--panel2);border-radius:9px;padding:5px 2px;text-align:center;min-width:0;border:1px solid transparent}.calday .num{font-size:12px}.calday .earned{font-size:9px;color:var(--green);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calday.today{border-color:var(--green)}.calday.blank{background:transparent}.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.backup-actions button{width:100%;font-size:13px;padding:12px 8px}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:var(--panel2);padding:13px;border-radius:13px;min-width:0}.metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.metric strong{font-size:17px;overflow-wrap:anywhere}.subtle{color:var(--muted);font-size:12px}
-@media(max-width:430px){.calday{min-height:49px}.calday .earned{font-size:8px}.backup-actions{grid-template-columns:1fr}.metric strong{font-size:15px}}
 </style>
 </head>
 <body>
@@ -32,19 +29,15 @@ button{border:0;border-radius:13px;background:var(--green);color:#102018;font-si
 <section class="card"><h2>Последние поступления</h2><div id="recent"></div></section>
 </main>
 <main id="history" class="hidden"><section class="card"><h2>История доходов</h2><div id="historyList"></div></section></main>
-<main id="stats" class="hidden"><section class="card"><h2>Статистика по дням</h2><label class="eyebrow" for="monthPick">ВЫБРАТЬ МЕСЯЦ</label><div style="margin:10px 0 16px"><input class="datepick" type="month" id="monthPick"></div><div class="total green" id="selectedTotal">0,00 BYN</div><div id="dailyList"></div></section>
-<section class="card"><h2>Расширенная статистика</h2><div class="metric-grid" id="advancedMetrics"></div></section>
-</main>
-<main id="calendarPage" class="hidden"><section class="card"><h2>Календарь заработка</h2><div class="calendar-head"><button class="secondary" id="prevMonth" type="button">‹</button><strong id="calendarTitle"></strong><button class="secondary" id="nextMonth" type="button">›</button></div><div class="calendar" id="calendarGrid"></div><div class="subtle" style="margin-top:12px">Суммы указаны в BYN. Нажми на день, чтобы увидеть доход.</div><div id="calendarDetails"></div></section></main>
-<main id="dataPage" class="hidden"><section class="card"><h2>Резервное копирование</h2><p class="subtle">Сохрани файл с доходами, чтобы перенести данные на другое устройство или восстановить их позже.</p><div class="backup-actions"><button id="exportBackup" type="button">↓ Скачать копию</button><button class="secondary" id="importBackupBtn" type="button">↑ Восстановить копию</button></div><input id="importBackupFile" type="file" accept=".json,application/json" class="hidden"><p class="subtle" id="backupStatus"></p></section><section class="card"><h2>О данных</h2><p class="subtle">Записи хранятся локально в браузере этого устройства. Регулярно скачивай резервную копию: очистка данных браузера может удалить записи.</p><div class="metric-grid"><div class="metric"><small>Всего записей</small><strong id="backupCount">0</strong></div><div class="metric"><small>Общий заработок</small><strong id="backupTotal">0,00 BYN</strong></div></div></section></main>
-<nav class="tabs"><button class="active" data-tab="home">⌂ Главная</button><button data-tab="history">◷ История</button><button data-tab="stats">▥ Статистика</button><button data-tab="calendarPage">▦ Календарь</button><button data-tab="dataPage">⇧ Данные</button></nav>
+<main id="stats" class="hidden"><section class="card"><h2>Статистика по дням</h2><label class="eyebrow" for="monthPick">ВЫБРАТЬ МЕСЯЦ</label><div style="margin:10px 0 16px"><input class="datepick" type="month" id="monthPick"></div><div class="total green" id="selectedTotal">0,00 BYN</div><div id="dailyList"></div></section></main>
+<nav class="tabs"><button class="active" data-tab="home">⌂ Главная</button><button data-tab="history">◷ История</button><button data-tab="stats">▥ Статистика</button></nav>
 <script>
-const KEY='my-earnings-byn-v1',GOAL_KEY='my-earnings-month-goal-v1';let entries=load();let monthlyGoal=Number(localStorage.getItem(GOAL_KEY)||0);let calendarMonth='';
+const KEY='my-earnings-byn-v1';let entries=load();
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
 function save(){localStorage.setItem(KEY,JSON.stringify(entries))}
 const fmt=n=>new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)+' BYN';
 const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const today=dayKey(new Date());calendarMonth=today.slice(0,7);
+const today=dayKey(new Date());
 function sum(list){return list.reduce((s,x)=>s+x.amount,0)}
 function dateLabel(k){return new Date(k+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}
 function render(){
@@ -68,87 +61,7 @@ function startEdit(id){let item=entries.find(x=>x.id===id);if(!item)return;editi
 function cancelEdit(){editingId=null;document.getElementById('amountInput').value='';document.getElementById('incomeDate').value=dayKey(new Date());document.getElementById('submitIncome').textContent='＋ Добавить доход';document.getElementById('cancelEdit').classList.add('hidden')}
 document.getElementById('cancelEdit').addEventListener('click',cancelEdit);
 document.getElementById('incomeForm').addEventListener('submit',e=>{e.preventDefault();let amount=Number(document.getElementById('amountInput').value.replace(',','.'));let date=document.getElementById('incomeDate').value;if(!Number.isFinite(amount)||amount<=0||!date)return;if(editingId){let item=entries.find(x=>x.id===editingId);if(item){item.amount=Math.round(amount*100)/100;item.date=date;item.createdAt=Date.now()}}else{let now=new Date();entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),amount:Math.round(amount*100)/100,date,createdAt:now.getTime()})}save();cancelEdit();render()});
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));['home','history','stats','calendarPage','dataPage'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='home'){entries=load();render()}if(b.dataset.tab==='history'){entries=load();renderEntries('historyList',[...entries].sort((a,b)=>b.createdAt-a.createdAt),true)}if(b.dataset.tab==='stats'){entries=load();renderStats();renderAdvancedStats()}if(b.dataset.tab==='calendarPage'){entries=load();renderCalendar()}if(b.dataset.tab==='dataPage'){entries=load();renderBackupInfo()}});
-window.addEventListener('pageshow',()=>{entries=load();render()});
-window.addEventListener('focus',()=>{entries=load();render()});
-
-function renderGoal(){
- const month=dayKey(new Date()).slice(0,7),earned=sum(entries.filter(x=>x.date.startsWith(month)));
- const pct=monthlyGoal>0?Math.min(100,earned/monthlyGoal*100):0;
- document.getElementById('goalProgressText').textContent=monthlyGoal>0?Math.round(pct)+'% цели':'Цель не установлена';
- document.getElementById('goalProgressBar').style.width=pct+'%';
- document.getElementById('goalEarned').textContent='Заработано: '+fmt(earned);
- document.getElementById('goalRemaining').textContent=monthlyGoal>0?'Осталось: '+fmt(Math.max(0,monthlyGoal-earned)):'Укажи цель ниже';
- document.getElementById('goalInput').value=monthlyGoal||'';
-}
-document.getElementById('saveGoal').addEventListener('click',()=>{
- const v=Number(document.getElementById('goalInput').value);
- if(!Number.isFinite(v)||v<0){alert('Введи корректную сумму цели.');return}
- monthlyGoal=Math.round(v*100)/100;localStorage.setItem(GOAL_KEY,String(monthlyGoal));renderGoal();
-});
-function renderAdvancedStats(){
- const month=dayKey(new Date()).slice(0,7),list=entries.filter(x=>x.date.startsWith(month));
- const groups={};list.forEach(x=>groups[x.date]=(groups[x.date]||0)+x.amount);
- const vals=Object.values(groups),best=vals.length?Math.max(...vals):0;
- const active=vals.length,avgActive=active?sum(list)/active:0,avgEntry=list.length?sum(list)/list.length:0;
- const metrics=[
- ['Поступлений за месяц',String(list.length)],
- ['Дней с доходом',String(active)],
- ['Лучший день',fmt(best)],
- ['Средний активный день',fmt(avgActive)],
- ['Среднее поступление',fmt(avgEntry)],
- ['Всего за всё время',fmt(sum(entries))]
- ];
- const el=document.getElementById('advancedMetrics');el.innerHTML='';
- metrics.forEach(([label,value])=>{const box=document.createElement('div');box.className='metric';const small=document.createElement('small');small.textContent=label;const strong=document.createElement('strong');strong.textContent=value;box.append(small,strong);el.append(box)});
-}
-function renderCalendar(){
- const [y,m]=calendarMonth.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate();
- document.getElementById('calendarTitle').textContent=first.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
- const grid=document.getElementById('calendarGrid');grid.innerHTML='';
- ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(w=>{const e=document.createElement('div');e.className='calweekday';e.textContent=w;grid.append(e)});
- const offset=(first.getDay()+6)%7;
- for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='calday blank';grid.append(e)}
- for(let d=1;d<=days;d++){
-  const key=calendarMonth+'-'+String(d).padStart(2,'0'),amount=sum(entries.filter(x=>x.date===key));
-  const cell=document.createElement('button');cell.type='button';cell.className='calday'+(key===today?' today':'');cell.style.background='var(--panel2)';cell.style.color='var(--text)';
-  const num=document.createElement('div');num.className='num';num.textContent=d;
-  const earned=document.createElement('div');earned.className='earned';earned.textContent=amount?fmt(amount).replace(' BYN',''):'';
-  cell.append(num,earned);cell.addEventListener('click',()=>showCalendarDay(key));grid.append(cell);
- }
- showCalendarDay(calendarMonth+'-'+String(Math.min(new Date().getDate(),days)).padStart(2,'0'));
-}
-function showCalendarDay(key){
- const list=entries.filter(x=>x.date===key),el=document.getElementById('calendarDetails');el.innerHTML='';
- const h=document.createElement('h2');h.style.marginTop='18px';h.textContent=dateLabel(key)+' · '+fmt(sum(list));el.append(h);
- if(!list.length){const p=document.createElement('div');p.className='empty';p.textContent='В этот день поступлений нет.';el.append(p);return}
- list.forEach(x=>{const r=document.createElement('div');r.className='row';const d=document.createElement('span');d.textContent=new Date(x.createdAt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});const a=document.createElement('strong');a.className='green';a.textContent='+'+fmt(x.amount);r.append(d,a);el.append(r)});
-}
-document.getElementById('prevMonth').addEventListener('click',()=>{let [y,m]=calendarMonth.split('-').map(Number);m--;if(m<1){m=12;y--}calendarMonth=y+'-'+String(m).padStart(2,'0');renderCalendar()});
-document.getElementById('nextMonth').addEventListener('click',()=>{let [y,m]=calendarMonth.split('-').map(Number);m++;if(m>12){m=1;y++}calendarMonth=y+'-'+String(m).padStart(2,'0');renderCalendar()});
-function renderBackupInfo(){document.getElementById('backupCount').textContent=entries.length;document.getElementById('backupTotal').textContent=fmt(sum(entries))}
-document.getElementById('exportBackup').addEventListener('click',()=>{
- const payload={app:'my-earnings',version:1,exportedAt:new Date().toISOString(),entries,monthlyGoal};
- const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-earnings-backup-'+dayKey(new Date())+'.json';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
- document.getElementById('backupStatus').textContent='Резервная копия подготовлена.';
-});
-document.getElementById('importBackupBtn').addEventListener('click',()=>document.getElementById('importBackupFile').click());
-document.getElementById('importBackupFile').addEventListener('change',async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  const data=JSON.parse(await file.text()),candidate=Array.isArray(data)?data:data.entries;
-  if(!Array.isArray(candidate)||!candidate.every(x=>x&&typeof x.id==='string'&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0)){
-   throw new Error('Файл не похож на резервную копию приложения.');
-  }
-  if(!confirm('Заменить текущие записи данными из копии? Текущие данные будут перезаписаны.'))return;
-  entries=candidate.map(x=>({...x,amount:Math.round(Number(x.amount)*100)/100,createdAt:Number(x.createdAt)||Date.now()}));
-  if(!Array.isArray(data)&&Number.isFinite(Number(data.monthlyGoal))&&Number(data.monthlyGoal)>=0){monthlyGoal=Number(data.monthlyGoal);localStorage.setItem(GOAL_KEY,String(monthlyGoal))}
-  save();render();document.getElementById('backupStatus').textContent='Данные успешно восстановлены.';
- }catch(err){alert('Не удалось восстановить копию: '+err.message)}
- finally{e.target.value=''}
-});
-
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));['home','history','stats'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='stats')renderStats()});
 document.getElementById('monthPick').value=dayKey(new Date()).slice(0,7);document.getElementById('monthPick').addEventListener('change',renderStats);document.getElementById('incomeDate').value=dayKey(new Date());render();
 </script>
 </body></html>
