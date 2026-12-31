@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111715">
+<title>Мой заработок</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1412;--panel:#17211d;--panel2:#202d27;--text:#f2f7f3;--muted:#91a197;--green:#69d6a0;--line:#2a3931;--red:#ff817d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom));max-width:620px;margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 20px}h1{font-size:23px;margin:0;font-weight:750;letter-spacing:-.5px}.month{color:var(--muted);font-size:13px;margin-top:5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:13px}.eyebrow{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:700}.total{font-size:36px;font-weight:800;letter-spacing:-1.3px;margin:8px 0 16px}.green{color:var(--green)}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);padding:13px;border-radius:14px}.stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.stat strong{font-size:20px}
+h2{font-size:17px;margin:0 0 14px}.field{display:flex;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:0 13px;margin:10px 0 12px}.field input{width:100%;background:transparent;border:0;outline:0;color:var(--text);font-size:23px;padding:14px 0;min-width:0}.field span{color:var(--muted);font-size:14px}
+button{border:0;border-radius:13px;background:var(--green);color:#102018;font-size:15px;font-weight:750;padding:14px 16px;cursor:pointer}.primary{width:100%}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.chart{height:170px;display:flex;align-items:end;gap:7px;padding:10px 0 0}.barwrap{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;min-width:0}.bar{width:100%;max-width:25px;border-radius:6px 6px 2px 2px;background:#3e8e68;min-height:2px}.bar.today{background:var(--green)}.barlabel{font-size:10px;color:var(--muted)}.barvalue{font-size:9px;color:var(--muted);white-space:nowrap}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.entrytime{font-size:12px;color:var(--muted);margin-top:3px}.amount{font-weight:700;white-space:nowrap}.delete{background:transparent;color:var(--red);padding:6px 8px;font-size:13px}.tabs{position:fixed;bottom:0;left:0;right:0;background:#111a17ee;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:2}.tabs button{flex:1;max-width:190px;background:transparent;color:var(--muted);padding:9px 5px;font-size:12px}.tabs button.active{color:var(--green)}.empty{text-align:center;color:var(--muted);padding:20px 4px;font-size:14px}.hidden{display:none!important}.datepick{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:9px;border-radius:10px;font:inherit}
+</style>
+</head>
+<body>
+<header><div><h1>Мой заработок</h1><div class="month" id="monthLabel"></div></div><div style="font-size:23px">◒</div></header>
+<main id="home">
+<section class="card">
+<div class="eyebrow">ЗАРАБОТАНО ЗА МЕСЯЦ</div><div class="total green" id="monthTotal">0,00 BYN</div>
+<div class="stats"><div class="stat"><small>Сегодня</small><strong id="todayTotal">0,00 BYN</strong></div><div class="stat"><small>Среднее за день</small><strong id="average">0,00 BYN</strong></div></div>
+</section>
+<section class="card"><h2>Добавить доход</h2><form id="incomeForm"><div class="field"><input id="amountInput" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Например, 5" required><span>BYN</span></div><button class="primary" type="submit">＋ Добавить доход</button></form></section>
+<section class="card"><h2>Доход за последние 7 дней</h2><div class="chart" id="chart"></div></section>
+<section class="card"><h2>Последние поступления</h2><div id="recent"></div></section>
+</main>
+<main id="history" class="hidden"><section class="card"><h2>История доходов</h2><div id="historyList"></div></section></main>
+<main id="stats" class="hidden"><section class="card"><h2>Статистика по дням</h2><label class="eyebrow" for="monthPick">ВЫБРАТЬ МЕСЯЦ</label><div style="margin:10px 0 16px"><input class="datepick" type="month" id="monthPick"></div><div class="total green" id="selectedTotal">0,00 BYN</div><div id="dailyList"></div></section></main>
+<nav class="tabs"><button class="active" data-tab="home">⌂ Главная</button><button data-tab="history">◷ История</button><button data-tab="stats">▥ Статистика</button></nav>
+<script>
+const KEY='my-earnings-byn-v1';let entries=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(entries))}
+const fmt=n=>new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)+' BYN';
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const today=dayKey(new Date());
+function sum(list){return list.reduce((s,x)=>s+x.amount,0)}
+function dateLabel(k){return new Date(k+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}
+function render(){
+ const now=new Date(),month=dayKey(now).slice(0,7),monthItems=entries.filter(x=>x.date.startsWith(month)),todayItems=entries.filter(x=>x.date===today);
+ document.getElementById('monthLabel').textContent=now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+ document.getElementById('monthTotal').textContent=fmt(sum(monthItems));document.getElementById('todayTotal').textContent=fmt(sum(todayItems));
+ const days=Math.max(1,now.getDate());document.getElementById('average').textContent=fmt(sum(monthItems)/days);
+ const chart=document.getElementById('chart');chart.innerHTML='';let vals=[];
+ for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=dayKey(d);vals.push({k,v:sum(entries.filter(x=>x.date===k)),label:d.toLocaleDateString('ru-RU',{weekday:'short'}).slice(0,2)})}
+ let max=Math.max(1,...vals.map(x=>x.v));
+ vals.forEach(x=>{let w=document.createElement('div');w.className='barwrap';let v=document.createElement('div');v.className='barvalue';v.textContent=x.v?Math.round(x.v*100)/100:'';let b=document.createElement('div');b.className='bar'+(x.k===today?' today':'');b.style.height=(x.v/max*115)+'px';let l=document.createElement('div');l.className='barlabel';l.textContent=x.label;w.append(v,b,l);chart.append(w)});
+ const recent=[...entries].sort((a,b)=>b.createdAt-a.createdAt).slice(0,8);renderEntries('recent',recent,true);
+ renderEntries('historyList',[...entries].sort((a,b)=>b.createdAt-a.createdAt),true);
+ renderStats();
+}
+function renderEntries(id,list,allowDelete){let el=document.getElementById(id);el.innerHTML='';if(!list.length){el.innerHTML='<div class="empty">Пока нет поступлений. Добавь первый доход выше.</div>';return}
+ list.forEach(x=>{let r=document.createElement('div');r.className='row';let left=document.createElement('div');let d=document.createElement('div');d.textContent=dateLabel(x.date);let t=document.createElement('div');t.className='entrytime';t.textContent=new Date(x.createdAt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});left.append(d,t);let right=document.createElement('div');right.style.display='flex';right.style.alignItems='center';let a=document.createElement('span');a.className='amount green';a.textContent='+'+fmt(x.amount);right.append(a);if(allowDelete){let b=document.createElement('button');b.className='delete';b.textContent='Удалить';b.onclick=()=>{if(confirm('Удалить поступление '+fmt(x.amount)+'?')){entries=entries.filter(e=>e.id!==x.id);save();render()}};right.append(b)}r.append(left,right);el.append(r)})}
+function renderStats(){let m=document.getElementById('monthPick').value||dayKey(new Date()).slice(0,7);let list=entries.filter(x=>x.date.startsWith(m));document.getElementById('selectedTotal').textContent=fmt(sum(list));let groups={};list.forEach(x=>groups[x.date]=(groups[x.date]||0)+x.amount);let el=document.getElementById('dailyList');el.innerHTML='';let keys=Object.keys(groups).sort().reverse();if(!keys.length){el.innerHTML='<div class="empty">За этот месяц записей пока нет.</div>';return}keys.forEach(k=>{let r=document.createElement('div');r.className='row';let a=document.createElement('span');a.textContent=dateLabel(k);let b=document.createElement('strong');b.className='green';b.textContent=fmt(groups[k]);r.append(a,b);el.append(r)})}
+document.getElementById('incomeForm').addEventListener('submit',e=>{e.preventDefault();let amount=Number(document.getElementById('amountInput').value.replace(',','.'));if(!Number.isFinite(amount)||amount<=0)return;let now=new Date();entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),amount:Math.round(amount*100)/100,date:dayKey(now),createdAt:now.getTime()});save();document.getElementById('amountInput').value='';render()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));['home','history','stats'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='stats')renderStats()});
+document.getElementById('monthPick').value=dayKey(new Date()).slice(0,7);document.getElementById('monthPick').addEventListener('change',renderStats);render();
+</script>
+</body></html>
