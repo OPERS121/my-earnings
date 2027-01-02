@@ -676,6 +676,93 @@ button:disabled{cursor:wait;opacity:.55}
 .product-photo img,.picker-photo #photoArea img{object-fit:contain}
 @media(max-width:580px){.stock-heading{grid-template-columns:minmax(0,1fr)}}
 
+/* Доли продаж и пополнение товара */
+.share-card{min-width:0}
+.share-period{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.share-content{display:grid;grid-template-columns:minmax(0, .94fr) minmax(0, 1.18fr);align-items:start;gap:30px;margin-top:23px}
+.sale-numbers{display:flex;align-items:center;gap:clamp(16px,2vw,26px);min-width:0;align-self:center}
+.sale-chart{flex:none;display:grid;place-items:center;width:clamp(122px,11.5vw,144px);aspect-ratio:1;border-radius:50%}
+.sale-chart>div{width:81%;height:81%;border-radius:50%;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.sale-chart b{font-size:27px;line-height:1.15;letter-spacing:-.85px;font-variant-numeric:tabular-nums}
+.sale-chart small{font-size:12px;color:var(--muted)}
+.sale-figures{flex:1;min-width:0}
+.sale-figures .value-row{padding:12px 0;gap:5px 10px;font-size:13px;flex-wrap:wrap}
+.sale-figures .value-row b{margin-left:auto;font-size:14px}
+.sale-figures .value-row+.value-row{border-top:1px solid var(--line)}
+.ranking{min-width:0;padding-left:30px;border-left:1px solid var(--line);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.ranking>p,.unsold p{font-size:13px;line-height:1.45}
+.share-item{display:grid;grid-template-columns:minmax(0,1fr) auto 60px;gap:7px 16px;align-items:center;margin-top:15px}
+.share-name{display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap;min-width:0;line-height:1.36}
+.share-name strong{font-size:14px;overflow-wrap:anywhere;min-width:0}
+.share-tag{display:inline-block;color:var(--accent);background:var(--tint);padding:3px 8px;font-size:11px;font-weight:700;border-radius:7px}
+.share-tag.share-low{background:var(--surface);color:var(--muted)}
+.share-item .track{margin:0;grid-column:1/-1;height:6px;overflow:hidden;background:var(--track)}
+.share-item .track span{background:var(--item-color);min-width:2px;max-width:100%}
+.share-item .variant{font-size:12px;color:var(--muted);grid-column:1/-1;overflow-wrap:anywhere}
+.share-count{font-size:13px;color:var(--muted);text-align:right}
+.share-percent{font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+.more-shares{margin-top:13px}
+.more-shares summary,.unsold summary{display:flex;align-items:center;font-size:13px;gap:6px;color:var(--accent);list-style:none;min-height:32px}
+.more-shares summary::-webkit-details-marker,.unsold summary::-webkit-details-marker{display:none}
+.more-shares[open]>summary span{display:none}
+.more-shares[open]>summary::after{content:'Свернуть список'}
+.share-card details[open]>summary svg{transform:rotate(180deg)}
+.unsold{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.unsold summary{font-size:14px;color:var(--ink)}
+.unsold summary b{margin-left:auto;padding-right:3px}
+.unsold summary svg,.unsold summary b{color:var(--muted)}
+.unsold>div{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.unsold>div>span{padding:5px 10px;font-size:12px;border-radius:8px;color:var(--muted);background:var(--surface);overflow-wrap:anywhere}
+.no-sales{font-size:14px;margin-top:12px}
+.restock-info{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:12px;background:var(--tint);color:var(--accent);font-size:13px}
+.restock-info div{display:grid;gap:2px}
+.restock-info span{color:var(--ink)}
+@media(min-width:821px) and (max-width:1000px){
+  .share-content{gap:20px;grid-template-columns:minmax(0,.85fr) minmax(0,1fr)}
+  .ranking{padding-left:20px}
+  .sale-numbers{gap:14px}
+  .sale-chart{width:110px}
+  .sale-chart small{font-size:11px}
+  .sale-figures .value-row,.sale-figures .value-row b{font-size:12px}
+}
+@media(max-width:820px){
+  .share-content{grid-template-columns:minmax(0,1fr);gap:19px;margin-top:16px}
+  .sale-numbers{gap:24px}
+  .ranking{border:0;border-top:1px solid var(--line);padding:17px 0 0}
+  .sale-chart{width:114px}
+}
+@media(max-width:580px){
+  .share-card .card-head{flex-wrap:wrap}
+  .share-card .card-head h2{font-size:16px}
+  .share-period{font-size:11px}
+  .sale-numbers{gap:14px}
+  .sale-chart{width:96px}
+  .sale-chart b{font-size:21px}
+  .sale-chart small{font-size:10px;letter-spacing:-.3px}
+  .sale-figures .value-row{font-size:12px;padding:7px 0;line-height:1.3;gap:4px}
+  .sale-figures .value-row b{font-size:12px}
+  .share-item{grid-template-columns:minmax(0,1fr) auto 53px;gap:7px 9px}
+  .share-name strong,.share-percent,.unsold summary{font-size:13px}
+  .share-count,.ranking>p,.unsold p{font-size:12px}
+  .share-tag{font-size:10px;padding:3px 6px}
+  .no-sales{font-size:13px}
+}
+@media(max-width:370px){
+  .share-card .card-head h2 svg{display:none}
+  .sale-chart{width:84px}
+  .sale-chart small{font-size:9px}
+  .sale-numbers{gap:12px}
+  .sale-figures .value-row,.sale-figures .value-row b{font-size:11px}
+  .share-item{column-gap:6px}
+}
+@media(max-width:820px){
+  html{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  .product-actions button{scroll-margin-block:12px 72px}
+  .inventory{padding-bottom:60px}
+}
+.variant-thumb{width:30px;height:30px;border-radius:7px;overflow:hidden;background:var(--surface);cursor:zoom-in}
+.variant-photo{width:100%;height:100%;object-fit:contain}
+
 </style>
 </head>
 <body>
@@ -1031,6 +1118,9 @@ function render(){
     <button class="primary add" data-act="add">${icon('plus',21)}<span><span class="add-word">Добавить </span>доход</span></button>`;
   const s=summarize(month);
   $('page').innerHTML=tab==='home'?overview(s):tab==='calendar'?calendarPage(s):tab==='history'?historyPage():statsPage(yearView?summarize(month.slice(0,4)):s);
+  if(tab==='stats'){
+    for(const image of document.querySelectorAll('.variant-photo'))fillImage(image,findProduct(image.dataset.pid).photo);
+  }
 }
 function overview(s){
   const current=month===nowMonth;
@@ -1218,8 +1308,9 @@ function statsPage(s){
         ${current?metric('Прогноз на '+(yearView?'год':'месяц'),s.average*s.length,'По среднему за день'):metric('Максимум за раз',earnings[n-1]||0,entryCount(n))}
       </div>
     </section>
+    ${salesReport(s.entries)}
     <div class="pair stat-pair">
-      <div class="stack">${chartCard(s,true)}${salesReport(s.entries)}
+      <div class="stack">${chartCard(s,true)}
         <section class="card">
           ${cardHead('Доход по источникам')}
           ${sources.length?breakdown(sources,s.total):empty('При добавлении дохода можно указать источник')}
@@ -1541,14 +1632,101 @@ function productRow(p){
     </div>
   </article>`;
 }
+// В продажах одна запись соответствует одной проданной единице.
+// Идентификатор карточки связывает продажи до и после изменения цен.
+function productShares(entries){
+  const byId=new Map();
+  let units=0,cash=0,cost=0;
+  for(const e of entries){
+    if(!e.sale)continue;
+    units++;cash+=e.cents;cost+=e.sale.buy;
+    const {productId,name}=e.sale;
+    let row=byId.get(productId);
+    if(!row){
+      row={id:productId,name,count:0,date:e.date,createdAt:e.createdAt};
+      byId.set(productId,row);
+    }
+    row.count++;
+    if(e.date>row.date||e.date===row.date&&e.createdAt>=row.createdAt){
+      row.name=name;row.date=e.date;row.createdAt=e.createdAt;
+    }
+  }
+  const byName=(a,b)=>a.name.localeCompare(b.name,'ru',{numeric:true});
+  const rows=[...byId.values()].sort((a,b)=>b.count-a.count||byName(a,b));
+  const unsold=stock().filter(p=>!byId.has(p.id)).sort(byName);
+  const high=rows[0]?.count,low=rows[rows.length-1]?.count;
+  for(const row of rows){
+    row.share=100*row.count/units;
+    row.rank=rows.length===1?'top':high===low?'':row.count===high?'top':row.count===low?'low':'';
+  }
+  return {rows,unsold,units,cash,cost};
+}
+function percentLabel(ratio){
+  if(ratio>0&&ratio<.05)return '&lt;0,1%';
+  if(ratio<100&&ratio>=99.95)return '&gt;99,9%';
+  return ratio.toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
+}
 function salesReport(entries){
-  const sales=entries.filter(e=>e.sale);
-  if(!sales.length)return '';
-  const cash=sum(sales),cost=sales.reduce((total,e)=>total+e.sale.buy,0);
-  return `<section class="card">${cardHead('Продажи товаров',`<span class="dim">${sales.length} шт.</span>`,'products')}
-    <div class="value-row"><span>Выручка</span><b>${fmt(cash)}</b></div>
-    <div class="value-row"><span>Закупочная стоимость</span><b>${fmt(cost)}</b></div>
-    <div class="value-row"><span>Валовая прибыль</span><b class="${profitClass(cash-cost)}">${fmt(cash-cost)}</b></div></section>`;
+  const {rows,unsold,units,cash,cost}=productShares(entries);
+  const period=yearView?month.slice(0,4)+' год':monthTitle(month);
+  const head=cardHead('Продажи товаров',`<span class="share-period">${period}</span>`,'products');
+  const idle=unsold.length?`<details class="unsold" ${unsold.length<4?'open':''}>
+    <summary><span>Без продаж · ${unsold.length}</span><b>0%</b>${icon('down',16)}</summary>
+    <p>Сейчас в наличии, за выбранный период не продавались</p>
+    <div>${unsold.map(p=>`<span>${esc(p.name)}</span>`).join('')}</div>
+    </details>`:'';
+  if(!units)return `<section class="card share-card">${head}
+    <p class="no-sales">За этот период продаж нет. Отметьте товар кнопкой «Продано», чтобы увидеть доли продаж.</p>${idle}</section>`;
+  const palette=['var(--accent)','var(--green)','#7ca9f7','#e1a473','#de8ab6','#6bbac6','#9698ac'];
+  const color=i=>palette[Math.min(i,palette.length-1)];
+  let end=0;
+  const stops=rows.map((row,i)=>{
+    const start=end;
+    end+=row.share;
+    return `${color(i)} ${start}% ${i===rows.length-1?100:end}%`;
+  }).join(',');
+  const names=new Map();
+  for(const row of rows){
+    const key=productKey(row.name);
+    names.set(key,(names.get(key)||0)+1);
+  }
+  const products=new Map(state.products.map(p=>[p.id,p]));
+  const line=(row,i)=>{
+    const tag=row.rank==='top'?'Лидер':row.rank==='low'?'Реже всего':'';
+    const p=products.get(row.id);
+    const similar=names.get(productKey(row.name))>1&&p;
+    const photo=similar&&p.photo?`<button class="variant-thumb" data-act="view-photo" data-value="${p.id}" aria-label="Фото товара · ${esc(row.name)}"><img class="variant-photo" alt="" data-pid="${p.id}"></button>`:'';
+    const variant=similar?`<small class="variant">Закупка ${fmt(p.buy)} · Продажа ${fmt(p.sell)}</small>`:'';
+    return `<div class="share-item" style="--item-color:${color(i)}">
+      <div class="share-name">${photo}<strong>${esc(row.name)}</strong>${tag?`<span class="share-tag share-${row.rank}">${tag}</span>`:''}</div>
+      <span class="share-count">${row.count} шт.</span><b class="share-percent">${percentLabel(row.share)}</b>
+      ${variant}
+      <div class="track"><span style="width:${row.share}%"></span></div>
+    </div>`;
+  };
+  const amounts=rows.map(line);
+  const ranking=amounts.length<=6?amounts.join(''):amounts.slice(0,3).join('')+
+    `<details class="more-shares"><summary>${icon('down',15)}<span>Ещё ${amounts.length-4}</span></summary>${amounts.slice(3,-1).join('')}</details>`+amounts.at(-1);
+  return `<section class="card share-card">
+    ${head}
+    <div class="share-content">
+      <div class="sale-numbers">
+        <div class="sale-chart" style="background:conic-gradient(${stops})">
+          <div><b>${units.toLocaleString('ru-RU')}</b><small>продано, шт.</small></div>
+        </div>
+        <div class="sale-figures">
+          <div class="value-row"><span>Выручка</span><b>${fmt(cash)}</b></div>
+          <div class="value-row"><span>Закупка</span><b>${fmt(cost)}</b></div>
+          <div class="value-row"><span>Валовая прибыль</span><b class="${profitClass(cash-cost)}">${fmt(cash-cost)}</b></div>
+        </div>
+      </div>
+      <div class="ranking">
+        <p>Доля от всех проданных единиц${rows.length>1&&!rows[0].rank?' · поровну':''}</p>
+        ${ranking}
+        ${idle}
+      </div>
+    </div>
+  </section>`;
 }
 function sellOne(id){
   const p=findProduct(id);
@@ -1583,6 +1761,47 @@ function reverseSale(id){
   stockQuery='';render();notify('Продажа отменена. Товар возвращён в остатки.');
 }
 
+// Сравниваем цены в копейках и сами миниатюры, а не имена файлов или ключи в IndexedDB.
+function productKey(name){
+  return name.normalize('NFC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('ru-RU');
+}
+async function matchingStock({name,buy,sell},photo,includeSoldOut=false){
+  const key=productKey(name);
+  if(!key||buy===null||!sell)return null;
+  const options=state.products.filter(p=>p.buy===buy&&p.sell===sell&&productKey(p.name)===key);
+  // Сначала сверяем наличие. После полной распродажи повторная поставка
+  // того же товара продолжает прежнюю историю продаж.
+  for(const available of includeSoldOut?[true,false]:[true]){
+    for(const item of options){
+      if(Boolean(item.qty)!==available)continue;
+      if(item.photo===photo)return item;
+      if(!item.photo||!photo)continue;
+      try{if((await getPicture(item.photo))===photo)return item}
+      catch(error){if(available)throw error}
+    }
+  }
+  return null;
+}
+let matchRequest=0;
+async function previewRestock(fields){
+  const request=++matchRequest,form=$('productForm'),info=$('restockInfo');
+  if(!form||form.dataset.id)return;
+  info.hidden=true;
+  if(!fields.qty||$('saveProduct').disabled)return;
+  try{
+    const found=await matchingStock(fields,draftPhoto);
+    if(!found||request!==matchRequest||!form.isConnected||!modal.open)return;
+    const result=found.qty+fields.qty;
+    info.innerHTML=`${icon('products',19)}<div><b>Товар уже в наличии</b><span>${result>999999999?'Слишком много единиц. Уменьшите количество.':`Остаток увеличится с ${found.qty} до ${result} шт.`}</span></div>`;
+    info.hidden=false;
+  }catch{
+    if(request===matchRequest&&form.isConnected){
+      info.textContent='Не удалось сверить фото товара в наличии. Проверьте фото в его карточке.';
+      info.hidden=false;
+    }
+  }
+}
+
 function productForm(id=''){
   const p=id?findProduct(id):null;
   if(id&&!p?.qty)return;
@@ -1607,6 +1826,7 @@ function productForm(id=''){
         ${iconButton('adjust-qty','plus','Увеличить на один','data-value="1"')}</div>
     </div>
     <div class="explain estimate" id="productEstimate" aria-live="polite"></div>
+    <div class="restock-info" id="restockInfo" aria-live="polite" hidden></div>
     <p class="input-error" hidden role="alert" id="productError"></p>
     <div class="form-end">
       ${p?`<button type="button" class="remove-button" data-act="remove-product" data-value="${id}">${icon('trash',17)}Удалить</button>`:'<button type="button" class="soft" data-act="close">Отмена</button>'}
@@ -1628,7 +1848,8 @@ function readProductFields(){
   return {name:$('productName').value.trim(),buy:/^0+([.,]0{1,2})?$/.test(buy)?0:(parseAmount(buy)||null),sell:parseAmount(sell),qty:/^\d{1,9}$/.test(qty)?Number(qty):0};
 }
 function updateProductPreview(){
-  const {buy,sell,qty}=readProductFields(),box=$('productEstimate');
+  const fields=readProductFields(),{buy,sell,qty}=fields,box=$('productEstimate');
+  previewRestock(fields);
   $('productError').hidden=true;
   if(buy===null||!sell||!qty){box.textContent='Обе цены указываются за одну штуку. В доход пойдёт полная цена продажи.';return}
   const diff=sell-buy;
@@ -1649,7 +1870,32 @@ async function saveProduct(form){
   if(!Number.isSafeInteger(Math.max(buy,sell)*qty))return productError('Проверьте сумму и количество. Итоговая стоимость слишком велика.');
   form.dataset.busy='1';form.inert=true;
   try{
-    const [next]=await preparePhotos([{id:id||uid(),name,buy,sell,qty,photo:draftPhoto}]);
+    // При редактировании количество заменяется. Пополнение применяется только к новому приходу.
+    const photo=draftPhoto;
+    if(!id){
+      let existing;
+      try{existing=await matchingStock({name,buy,sell},photo,true)}
+      catch{
+        if(form.isConnected&&modal.open)productError('Не удалось проверить фото товара. Проверьте его в существующей карточке.');
+        return;
+      }
+      if(!form.isConnected||!modal.open)return;
+      if(existing){
+        const total=existing.qty+qty;
+        if(total>999999999){
+          form.inert=false;
+          return productError('Остаток не может превышать 999 999 999 шт.','productQty');
+        }
+        const replenished={...existing,qty:total};
+        const products=existing.qty?state.products.map(p=>p.id===existing.id?replenished:p):
+          [replenished,...state.products.filter(p=>p.id!==existing.id)];
+        if(!commit({...state,products}))return;
+        stockQuery='';closeDialog();render();
+        notify('Добавлено '+qty+' шт. В наличии '+total+' шт.');
+        return;
+      }
+    }
+    const [next]=await preparePhotos([{id:id||uid(),name,buy,sell,qty,photo}]);
     if(!form.isConnected||!modal.open){retirePictures([next],state.products);return}
     const products=id?state.products.map(item=>item.id===id?next:item):[next,...state.products];
     if(!commit({...state,products})){retirePictures([next],state.products);return}
@@ -1749,6 +1995,7 @@ function updatePhotoPreview(){
   $('photoHint').hidden=has;
   $('photoHint').textContent='Необязательно';
   $('saveProduct').disabled=false;
+  previewRestock(readProductFields());
 }
 function clearPhoto(){
   photoJob++;draftPhoto='';$('productPhoto').value='';updatePhotoPreview();
@@ -1778,7 +2025,7 @@ async function onPhoto(e){
   const file=e.target.files[0],form=$('productForm');
   if(!file)return;
   const job=++photoJob;
-  $('saveProduct').disabled=true;
+  $('saveProduct').disabled=true;matchRequest++;$('restockInfo').hidden=true;
   $('photoHint').hidden=false;$('photoHint').textContent='Подготовка фото…';
   $('productError').hidden=true;
   try{
