@@ -264,18 +264,6 @@ dialog>p+.backup-stat{margin-block:19px}
 #toast{padding:13px 18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 6px 36px #0004;border-radius:14px;position:fixed;z-index:5;bottom:24px;left:50%;transform:translateX(-50%);font-size:14px;text-align:center;width:max-content;max-width:calc(100% - 24px)}
 #toast button{margin-left:15px;min-height:24px}
 dialog #toast{position:sticky;transform:none;bottom:0;left:auto;margin:15px auto 0;background:var(--tint);max-width:100%}
-
-/* Пользовательские группы товаров */
-.product-groups{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 10px;margin:0 0 16px;scrollbar-width:thin}
-.product-groups button{white-space:nowrap;flex:none;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:13px}
-.product-groups button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
-.group-select,.catalog-group-select select{display:block;width:100%;margin-top:7px;height:48px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
-.product-group-tag{font-size:11px;color:var(--accent);background:var(--tint);padding:3px 8px;border-radius:20px;width:max-content}
-.group-manager-list{display:grid;gap:8px;margin-top:8px}
-.group-manager-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px}
-.group-manager-row small{display:block;color:var(--muted);font-size:12px;font-weight:400}
-.catalog-group-select{margin:12px 0}
-.catalog-group-select label{font-size:13px;color:var(--muted);font-weight:700}
 @media(hover:hover){
   .primary:hover,.tint:hover,.red:hover{filter:brightness(1.09)}
   .soft:hover,.icon-btn:hover,#backup:hover,.pager button:hover{background:var(--chip)}
@@ -787,22 +775,6 @@ button:disabled{cursor:wait;opacity:.55}
 /* Для клиентов */
 .inventory-buttons,.client-button,.catalog-bar,.catalog-return,#catalogDownload,.catalog-modes,.catalog-qty,.catalog-zoom,.catalog-filter,.catalog-pager{display:flex;align-items:center}
 .inventory-buttons{gap:10px}
-.inventory-buttons{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;width:100%}
-.inventory-buttons button{width:100%;white-space:nowrap}
-.inventory-buttons .client-button{justify-content:center}
-.group-add-actions{justify-content:stretch}
-.group-add-actions button{width:100%;min-height:48px}
-.group-manager-list{gap:10px}
-.group-manager-row{padding:14px;min-height:76px;align-items:center}
-.group-row-info{min-width:0;display:grid;gap:4px}
-.group-row-info strong{font-size:15px;overflow-wrap:anywhere}
-.group-row-info small{color:var(--muted);font-size:12px}
-.group-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-.group-row-actions .sm{min-height:38px;padding-inline:11px}
-.group-rename-form{width:100%;display:grid;gap:10px}
-.group-rename-form input{margin:0!important}
-.group-empty{padding:12px 0}
-
 .inventory-buttons button{min-height:45px}
 .inventory-buttons .client-button{font-size:14px}
 .inventory-buttons .add-item>span::first-letter{text-transform:uppercase}
@@ -839,14 +811,6 @@ button:disabled{cursor:wait;opacity:.55}
 .catalog-clean #catalogSheet img{max-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));object-fit:contain;background:#121319}
 [data-theme=light] .catalog-clean #catalogSheet img{background:#f3f2fb}
 @media(max-width:580px){
-  .inventory-buttons{grid-template-columns:1fr 1fr;gap:9px}
-  .inventory-buttons .client-button{grid-column:1 / -1;min-height:46px}
-  .inventory-buttons .add-item{min-height:46px}
-  .inventory-buttons button{font-size:13px}
-  .group-manager-row{align-items:flex-start;flex-direction:column;gap:12px}
-  .group-row-actions{width:100%;justify-content:flex-start}
-  .group-row-actions button{flex:1}
-  .group-rename-form .group-row-actions{justify-content:stretch}
   .inventory-buttons{gap:7px}
   .inventory-buttons button{min-height:40px;border-radius:11px;padding:0 12px;gap:5px;font-size:13px}
   .inventory-buttons .client-button{font-size:13px}
@@ -1019,7 +983,7 @@ const dayCount=n=>n+' '+plural(n,'день','дня','дней');
 const entryCount=n=>n+' '+plural(n,'запись','записи','записей');
 const sum=list=>list.reduce((s,x)=>s+x.cents,0);
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
-const blank=()=>({version:5,currency:'BYN',products:[],productGroups:[],entries:[],goals:{},theme:'dark'});
+const blank=()=>({version:4,currency:'BYN',products:[],entries:[],goals:{},theme:'dark'});
 const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const validMonth=m=>typeof m==='string'&&/^[1-9]\d{3}-(0[1-9]|1[012])$/.test(m);
 const validDate=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&validMonth(k.slice(0,7))&&dayKey(asDate(k))===k;
@@ -1044,12 +1008,10 @@ function inventoryTotals(items){
 function validate(data,fromFile=false){
   const legacy=Array.isArray(data);
   if(legacy)data={...blank(),entries:data};
-  check(isObj(data)&&[2,3,4,5].includes(data.version)&&data.currency==='BYN'&&Array.isArray(data.entries)&&isObj(data.goals),'Выберите JSON-копию приложения «Мой заработок» в BYN.');
+  check(isObj(data)&&[2,3,4].includes(data.version)&&data.currency==='BYN'&&Array.isArray(data.entries)&&isObj(data.goals),'Выберите JSON-копию приложения «Мой заработок» в BYN.');
   const state=blank(),ids=new Set();
   check(['dark','light'].includes(data.theme));
   state.theme=data.theme;
-  state.productGroups=Array.isArray(data.productGroups)?data.productGroups.map(g=>({id:checkedString(g.id,100),name:checkedString(g.name,40).trim()})).filter(g=>g.id&&g.name):[];
-  check(state.productGroups.length<=100&&new Set(state.productGroups.map(g=>g.id)).size===state.productGroups.length,'Проверьте группы товаров.');
   const products=new Set();
   if(data.version>=3){
     check(Array.isArray(data.products),'В копии отсутствует список товаров.');
@@ -1059,7 +1021,7 @@ function validate(data,fromFile=false){
       check(name&&(buy===0||validMoney(buy))&&validMoney(sell),'Проверьте название и цены товара.');
       check(Number.isSafeInteger(qty)&&qty>=0&&qty<=999999999,'Количество должно быть целым числом.');
       check(photo===''||isJPEG(photo)||(!fromFile&&isPhotoRef(photo)),'Повреждено фото товара в копии.');
-      state.products.push({id,name,variant:cleanVariant(item.variant),groupId:state.productGroups.some(g=>g.id===item.groupId)?item.groupId:'',buy,sell,qty,photo});
+      state.products.push({id,name,variant:cleanVariant(item.variant),buy,sell,qty,photo});
       products.add(id);
     }
     check(Object.values(inventoryTotals(state.products)).every(Number.isSafeInteger),'Итоговая стоимость слишком велика.');
@@ -1693,11 +1655,8 @@ Object.assign(paths,{
   minus:'<path d="M5 12h14"/>',
   bag:'<path d="M4 7h16l1 13H3L4 7Zm4 3V6a4 4 0 1 1 8 0v4"/>'
 });
-let stockQuery='',draftPhoto='',photoJob=0,stockGroup='',editingGroupId='';
-const stock=()=>state.products.filter(p=>p.qty>0).sort((a,b)=>
-  a.name.localeCompare(b.name,'ru',{sensitivity:'base',numeric:true}) ||
-  (a.variant||'').localeCompare(b.variant||'','ru',{sensitivity:'base',numeric:true})
-);
+let stockQuery='',draftPhoto='',photoJob=0;
+const stock=()=>state.products.filter(p=>p.qty>0);
 const findProduct=id=>state.products.find(p=>p.id===id);
 const productLabel=p=>[p.name,p.variant].filter(Boolean).join(' · ');
 const variantLine=p=>p?.variant?`<span class="product-variant">${esc(p.variant)}</span>`:'';
@@ -1732,9 +1691,7 @@ function renderProducts(){
   const items=stock(),{count,cost,value,profit}=inventoryTotals(items);
   const add=`<button class="primary add-item" data-act="new-product" aria-label="Добавить товар">${icon('plus',19)}<span><span class="full-add">Добавить </span>товар</span></button>`;
   const client=`<button class="tint client-button" data-act="client" aria-label="Для клиентов">${icon('shop',19)}Для клиентов</button>`;
-  $('tools').innerHTML=`<div class="stock-title"><h1>Товар</h1>${iconButton('privacy',privateMode?'blind':'eye',privateMode?'Показать суммы':'Скрыть суммы')}</div><div class="inventory-buttons">${client}<button class="soft" data-act="manage-groups">${icon('plus',17)}Группы</button>${add}</div>`;
-  const groupTabs=[{id:'all',name:'Все товары'},...state.productGroups];
-  const groupNav=`<nav class="product-groups" aria-label="Группы товаров">${groupTabs.map(g=>`<button data-act="stock-group" data-value="${esc(g.id)}" aria-pressed="${(stockGroup||'all')===g.id}">${esc(g.name)}</button>`).join('')}</nav>`;
+  $('tools').innerHTML=`<div class="stock-title"><h1>Товар</h1>${iconButton('privacy',privateMode?'blind':'eye',privateMode?'Показать суммы':'Скрыть суммы')}</div>${count?`<div class="inventory-buttons">${client}${add}</div>`:''}`;
   const totals=`<section class="stock-summary card" aria-label="Стоимость товаров в наличии">
       ${stockMetric('Стоимость закупки',cost)}
       ${stockMetric('Выручка за все товары',value)}
@@ -1742,7 +1699,7 @@ function renderProducts(){
     </section>`;
   if(!count){
     stockQuery='';
-    $('page').innerHTML=`<div class="inventory">${groupNav}${totals}
+    $('page').innerHTML=`<div class="inventory">${totals}
       <section class="card stock-empty">${parcelArt}
         <h2>Товаров в наличии нет</h2>
         <p>Добавьте товар и укажите цены. При продаже выручка попадёт в доход за сегодня.</p>
@@ -1750,7 +1707,7 @@ function renderProducts(){
       </section></div>`;
     return;
   }
-  $('page').innerHTML=`<div class="inventory">${groupNav}${totals}
+  $('page').innerHTML=`<div class="inventory">${totals}
     <section class="card stock-list"><div class="stock-heading">
       <div><h2>В наличии <span>${count} шт.</span></h2><span class="dim">${productCount(items.length)}</span></div>
       <label class="search">${icon('search',18)}<input type="search" id="stockSearch" placeholder="Название, цвет или вкус" aria-label="Поиск по названию, цвету или вкусу" maxlength="181" value="${esc(stockQuery)}"></label>
@@ -1760,7 +1717,7 @@ function renderProducts(){
 }
 function filteredStock(){
   const key=productKey(stockQuery);
-  return stock().filter(p=>(!stockGroup||stockGroup==='all'||p.groupId===stockGroup)&&productKey(p.name+' '+p.variant).includes(key));
+  return stock().filter(p=>productKey(p.name+' '+p.variant).includes(key));
 }
 function fillProducts(){
   const items=filteredStock();
@@ -1775,7 +1732,6 @@ function productRow(p){
   return `<article class="product-row" data-product="${p.id}">
     ${photo}
     <div class="product-text"><h3>${esc(p.name)}</h3>${variantLine(p)}
-      ${p.groupId?`<span class="product-group-tag">${esc(state.productGroups.find(g=>g.id===p.groupId)?.name||'')}</span>`:''}
       <span class="qty-tag">${p.qty} шт.</span>
     </div>
     <div class="product-prices">
@@ -1961,44 +1917,6 @@ async function previewRestock(fields){
   }
 }
 
-function groupManager(){
-  const groups=state.productGroups;
-  show('Группы товаров',`<form id="groupForm" novalidate>
-    <p>Создавайте группы с удобными названиями и распределяйте по ним товары. Название можно изменить позже — товары останутся в своей группе.</p>
-    <label>Название новой группы<input id="groupName" maxlength="40" placeholder="Например, Одежда" autocomplete="off" required></label>
-    <div class="form-end group-add-actions"><button class="primary" type="submit">${icon('plus',17)}Добавить группу</button></div>
-    <div class="group-manager-list">${groups.length?groups.map(g=>`<div class="group-manager-row">
-      ${editingGroupId===g.id?`<form class="group-rename-form" id="groupRenameForm" data-id="${esc(g.id)}">
-        <input id="renameGroupName" maxlength="40" value="${esc(g.name)}" aria-label="Новое название группы" required>
-        <div class="group-row-actions"><button type="submit" class="tint sm">${icon('check',15)}Сохранить</button><button type="button" class="soft sm" data-act="cancel-group-edit">Отмена</button></div>
-      </form>`:`<div class="group-row-info"><strong>${esc(g.name)}</strong><small>${state.products.filter(p=>p.groupId===g.id&&p.qty>0).length} товаров</small></div>
-        <div class="group-row-actions"><button type="button" class="soft sm" data-act="edit-group" data-value="${esc(g.id)}">${icon('edit',15)}Изменить</button><button type="button" class="link danger" data-act="delete-group" data-value="${esc(g.id)}">Удалить</button></div>`}
-    </div>`).join(''):'<p class="group-empty">Пока нет групп. Добавьте первую выше.</p>'}</div>
-  </form>`);
-}
-function renameGroup(form){
-  const id=form.dataset.id,group=state.productGroups.find(g=>g.id===id);
-  const name=$('renameGroupName').value.trim();
-  if(!group)return;
-  if(!name)return notify('Введите название группы.');
-  if(state.productGroups.some(g=>g.id!==id&&g.name.toLocaleLowerCase('ru')===name.toLocaleLowerCase('ru')))return notify('Группа с таким названием уже существует.');
-  if(!commit({...state,productGroups:state.productGroups.map(g=>g.id===id?{...g,name}:g)}))return;
-  editingGroupId='';groupManager();renderProducts();notify('Название группы изменено');
-}
-function deleteGroup(id){
-  const group=state.productGroups.find(g=>g.id===id);if(!group)return;
-  if(!commit({...state,productGroups:state.productGroups.filter(g=>g.id!==id),products:state.products.map(p=>p.groupId===id?{...p,groupId:''}:p)}))return;
-  if(editingGroupId===id)editingGroupId='';
-  stockGroup='';groupManager();renderProducts();
-}
-function saveGroup(form){
-  const name=$('groupName').value.trim();
-  if(!name)return notify('Введите название группы.');
-  if(state.productGroups.some(g=>g.name.toLocaleLowerCase('ru')===name.toLocaleLowerCase('ru')))return notify('Такая группа уже есть.');
-  if(state.productGroups.length>=100)return notify('Можно создать не более 100 групп.');
-  if(!commit({...state,productGroups:[...state.productGroups,{id:uid(),name}]}))return;
-  editingGroupId='';groupManager();renderProducts();notify('Группа добавлена');
-}
 function productForm(id=''){
   const p=id?findProduct(id):null;
   if(id&&!p?.qty)return;
@@ -2013,7 +1931,6 @@ function productForm(id=''){
         <button type="button" class="link danger" id="clearPhoto" data-act="remove-photo" hidden>Убрать фото</button></div>
     </div>
     <label>Название товара<input name="name" id="productName" maxlength="100" placeholder="Например, «Сумка»" autocomplete="off" required value="${esc(p?.name||'')}" autofocus></label>
-    <label>Группа товара<select name="groupId" id="productGroup" class="group-select"><option value="">Без группы</option>${state.productGroups.map(g=>`<option value="${esc(g.id)}" ${p?.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label>
     <label>Цвет или вкус <small class="optional-field">Необязательно</small><input name="variant" id="productVariant" maxlength="80" placeholder="«Синяя» или «Манго»" autocomplete="off" value="${esc(p?.variant||'')}"></label>
     <div class="product-fields">
       <label>Цена закупки<span><input id="buyPrice" name="buy" type="text" inputmode="decimal" required placeholder="0,00" autocomplete="off" maxlength="22" value="${price(p?.buy)}"><small>BYN</small></span></label>
@@ -2061,7 +1978,7 @@ function productError(msg,field){
 }
 async function saveProduct(form){
   if(form.dataset.busy||form.hidden||$('saveProduct').disabled)return;
-  const {name,variant,buy,sell,qty}=readProductFields(),id=form.dataset.id,groupId=$('productGroup').value;
+  const {name,variant,buy,sell,qty}=readProductFields(),id=form.dataset.id;
   if(!name)return productError('Укажите название товара.','productName');
   if(buy===null)return productError('Укажите цену закупки от 0 BYN с точностью до копейки.','buyPrice');
   if(!sell)return productError('Укажите положительную цену продажи с точностью до копейки.','sellPrice');
@@ -2085,7 +2002,7 @@ async function saveProduct(form){
           form.inert=false;
           return productError('Остаток не может превышать 999 999 999 шт.','productQty');
         }
-        const replenished={...existing,qty:total,groupId};
+        const replenished={...existing,qty:total};
         const products=existing.qty?state.products.map(p=>p.id===existing.id?replenished:p):
           [replenished,...state.products.filter(p=>p.id!==existing.id)];
         if(!commit({...state,products}))return;
@@ -2094,7 +2011,7 @@ async function saveProduct(form){
         return;
       }
     }
-    const [next]=await preparePhotos([{id:id||uid(),name,variant,groupId,buy,sell,qty,photo}]);
+    const [next]=await preparePhotos([{id:id||uid(),name,variant,buy,sell,qty,photo}]);
     if(!form.isConnected||!modal.open){retirePictures([next],state.products);return}
     const products=id?state.products.map(item=>item.id===id?next:item):[next,...state.products];
     if(!commit({...state,products})){retirePictures([next],state.products);return}
@@ -2303,7 +2220,7 @@ function openCatalog(){
   resetToast();
   $('toast').replaceChildren();
   $('modal').replaceChildren();
-  catalog={index:0,grid:false,qty:true,clean:false,scroll:window.scrollY,filtered:!!stockQuery.trim(),groupId:stockGroup||'all'};
+  catalog={index:0,grid:false,qty:true,clean:false,scroll:window.scrollY,filtered:!!stockQuery.trim()};
   document.body.classList.add('catalog-active');
   document.querySelector('header').hidden=true;
   $('warning').hidden=true;
@@ -2369,7 +2286,7 @@ document.addEventListener('touchend',e=>{
 async function renderCatalog(){
   const job=++catalogJob;
   const {grid,qty,filtered,clean}=catalog;
-  const items=stock().filter(p=>(catalog.groupId==='all'||p.groupId===catalog.groupId)&&(!filtered||productKey(p.name+' '+p.variant).includes(productKey(stockQuery))));
+  const items=filtered?filteredStock():stock();
   const size=grid?4:6,pages=Math.max(1,Math.ceil(items.length/size));
   const index=catalog.index=Math.min(catalog.index,pages-1);
   catalog.pages=pages;
@@ -2389,7 +2306,6 @@ async function renderCatalog(){
     <button class="catalog-qty" data-act="catalog-qty" aria-pressed="${qty}"><span>${qty?icon('check',14):''}</span>Количество</button>
     <button class="catalog-zoom" data-act="catalog-clean" title="Скрыть панель для скриншота">${icon('expand',16)}Без кнопок</button>
   </div>
-  <div class="catalog-group-select"><label>Показывать группу <select id="catalogGroup">${[{id:'all',name:'Все товары'},...state.productGroups].map(g=>`<option value="${esc(g.id)}" ${catalog.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label></div>
   ${filtered?`<div class="catalog-filter">По поиску · ${productCount(items.length)}<button data-act="catalog-all" class="link">Показать все</button></div>`:''}`;
   $('page').innerHTML=`<div class="catalog-stage">
     <div class="catalog-pager" ${pages===1?'hidden':''}>
@@ -2600,11 +2516,6 @@ document.addEventListener('click',event=>{
     case 'home':chooseMonth(nowMonth);go('home');break;
     case 'today':if(modal.open)closeDialog();chooseMonth(nowMonth);render();break;
     case 'client':openCatalog();break;
-    case 'stock-group':stockGroup=value==='all'?'':value;renderProducts();break;
-    case 'manage-groups':groupManager();break;
-    case 'delete-group':deleteGroup(value);break;
-    case 'edit-group':editingGroupId=value;groupManager();break;
-    case 'cancel-group-edit':editingGroupId='';groupManager();break;
     case 'new-product':productForm();break;
     case 'edit-product':productForm(value);break;
     case 'remove-photo':clearPhoto();break;
@@ -2652,9 +2563,6 @@ document.addEventListener('click',event=>{
       break;
   }
 });
-document.addEventListener('change',event=>{
-  if(event.target.id==='catalogGroup'&&catalog){catalog.groupId=event.target.value;catalog.index=0;renderCatalog();}
-});
 document.addEventListener('input',event=>{
   const input=event.target;
   if(input.id==='amountInput'){$('amountError').hidden=true;input.removeAttribute('aria-invalid')}
@@ -2675,8 +2583,6 @@ document.addEventListener('submit',e=>{
       chooseMonth(m);closeDialog();render();break;
     }
     case 'productForm':saveProduct(form);break;
-    case 'groupForm':saveGroup(form);break;
-    case 'groupRenameForm':renameGroup(form);break;
     case 'incomeForm':saveEntry(form);break;
     case 'goalForm':saveGoal(form);break;
     case 'restoreForm':restore(form);break;
