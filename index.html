@@ -762,6 +762,78 @@ button:disabled{cursor:wait;opacity:.55}
 }
 .variant-thumb{width:30px;height:30px;border-radius:7px;overflow:hidden;background:var(--surface);cursor:zoom-in}
 .variant-photo{width:100%;height:100%;object-fit:contain}
+/* Для клиентов */
+.inventory-buttons,.client-button,.catalog-bar,.catalog-return,#catalogDownload,.catalog-modes,.catalog-qty,.catalog-zoom,.catalog-filter,.catalog-pager{display:flex;align-items:center}
+.inventory-buttons{gap:10px}
+.inventory-buttons button{min-height:45px}
+.inventory-buttons .client-button{font-size:14px}
+.inventory-buttons .add-item>span::first-letter{text-transform:uppercase}
+.catalog-active #toast,.catalog-active #warning,.catalog-active header,.catalog-clean #tools,.catalog-clean .catalog-pager,.catalog-clean .catalog-caption{display:none!important}
+.catalog-active #main{max-width:690px;padding:calc(24px + env(safe-area-inset-top)) 24px calc(36px + env(safe-area-inset-bottom))}
+.catalog-active #tools{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:0 auto 16px}
+.catalog-bar,.catalog-modes,.catalog-filter,.catalog-pager{justify-content:space-between;gap:10px}
+.catalog-return{font-size:15px;gap:5px;min-height:40px}
+#catalogDownload{justify-content:center;gap:8px;font-weight:700;text-decoration:none;min-height:43px;cursor:pointer}
+#catalogDownload[aria-disabled]{opacity:.52;cursor:wait;pointer-events:none}
+.catalog-modes{padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.catalog-modes .segment button{padding-inline:14px;min-height:32px;color:var(--muted)}
+.catalog-modes .segment button[aria-pressed=true]{color:var(--accent)}
+.catalog-qty,.catalog-zoom{gap:7px;font-size:14px;min-height:39px}
+.catalog-qty span{width:18px;height:18px;background:transparent;border:1.5px solid var(--muted);border-radius:5px;display:grid;place-items:center}
+.catalog-qty[aria-pressed=true] span{background:var(--primary);border-color:var(--primary);color:var(--onprimary)}
+.catalog-qty svg{stroke-width:3px}
+.catalog-zoom svg{color:var(--accent)}
+.catalog-filter{font-size:13px;color:var(--muted);padding-inline:4px}
+.catalog-pager{justify-content:center;font-size:13px;color:var(--muted);gap:14px;margin-bottom:8px}
+.catalog-pager button{background:var(--panel);color:var(--ink);width:36px;height:36px;border:1px solid var(--line)}
+.catalog-pager button:disabled{cursor:default;opacity:.38}
+.catalog-stage{min-width:0}
+#catalogSheet{outline-offset:3px;overflow:hidden;border-radius:16px;display:block;cursor:zoom-in;background:var(--panel)}
+#catalogSheet img{display:block;width:100%;height:auto}
+.catalog-loading{font-size:14px;padding:70px 14px;text-align:center}
+.catalog-basic{margin-inline:20px;padding:20px 0;display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.catalog-basic b{color:var(--accent)}
+.catalog-caption{font-size:13px;color:var(--muted);text-align:center;margin-top:16px;padding-inline:16px}
+.catalog-clean #main{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-width:860px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+.catalog-clean{background:#121319}
+[data-theme=light] .catalog-clean{background:#f3f2fb}
+.catalog-clean #catalogSheet{cursor:zoom-out;outline:0;border-radius:0}
+.catalog-clean #catalogSheet img{max-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));object-fit:contain;background:#121319}
+[data-theme=light] .catalog-clean #catalogSheet img{background:#f3f2fb}
+@media(max-width:580px){
+  .inventory-buttons{gap:7px}
+  .inventory-buttons button{min-height:40px;border-radius:11px;padding:0 12px;gap:5px;font-size:13px}
+  .inventory-buttons .client-button{font-size:13px}
+  .inventory-buttons svg{width:17px}
+  .stock-title .icon-btn{width:30px}
+  .catalog-active #main{padding:calc(13px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))}
+  .catalog-clean #main{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .catalog-active #tools{gap:11px;margin-bottom:10px}
+  .catalog-return{font-size:14px}
+  #catalogDownload{min-height:41px;padding-inline:14px;font-size:13px}
+  .catalog-modes{padding:7px 10px;gap:5px;border-radius:14px}
+  .catalog-modes .segment button{padding:0 10px}
+  .catalog-qty,.catalog-zoom{font-size:12px;gap:5px}
+  .catalog-qty span{width:16px;height:16px}
+  .catalog-zoom svg{width:15px}
+  .catalog-caption{font-size:12px;margin-top:12px}
+  .catalog-pager{margin-bottom:6px}
+}
+@media(max-width:469px){
+  .inventory-buttons .full-add{display:none}
+}
+@media(max-width:374px){
+  .inventory-buttons .client-button svg{display:none}
+  .inventory-buttons button{font-size:12px!important;gap:4px;padding:0 9px}
+  .catalog-qty,.catalog-zoom{font-size:11px;gap:4px}
+  .catalog-modes{padding-inline:7px}
+  .catalog-modes .segment button{padding-inline:7px}
+  .catalog-modes .segment button svg{width:15px}
+}
+@media(max-width:339px){
+  .catalog-zoom svg{display:none}
+  .inventory-buttons button{padding:0 7px}
+}
 
 </style>
 </head>
@@ -1102,6 +1174,7 @@ const cardHead=(title,more='',key='')=>`<div class="card-head"><h2>${key?icon(ke
 function render(){
   document.documentElement.dataset.theme=state.theme;
   document.querySelector('meta[name=theme-color]').content=state.theme==='dark'?'#101115':'#f5f5fa';
+  if(catalog)return renderCatalog();
   $('theme').innerHTML=icon(state.theme==='dark'?'sun':'moon',21);
   $('theme').title=state.theme==='dark'?'Светлая тема':'Тёмная тема';
   $('theme').setAttribute('aria-label',$('theme').title);
@@ -1582,8 +1655,9 @@ function stockMetric(label,value,cls=''){
 }
 function renderProducts(){
   const items=stock(),{count,cost,value,profit}=inventoryTotals(items);
-  const add=`<button class="primary add-item" data-act="new-product">${icon('plus',19)}Добавить товар</button>`;
-  $('tools').innerHTML=`<div class="stock-title"><h1>Товар</h1>${iconButton('privacy',privateMode?'blind':'eye',privateMode?'Показать суммы':'Скрыть суммы')}</div>${count?add:''}`;
+  const add=`<button class="primary add-item" data-act="new-product" aria-label="Добавить товар">${icon('plus',19)}<span><span class="full-add">Добавить </span>товар</span></button>`;
+  const client=`<button class="tint client-button" data-act="client" aria-label="Для клиентов">${icon('shop',19)}Для клиентов</button>`;
+  $('tools').innerHTML=`<div class="stock-title"><h1>Товар</h1>${iconButton('privacy',privateMode?'blind':'eye',privateMode?'Показать суммы':'Скрыть суммы')}</div>${count?`<div class="inventory-buttons">${client}${add}</div>`:''}`;
   const totals=`<section class="stock-summary card" aria-label="Стоимость товаров в наличии">
       ${stockMetric('Стоимость закупки',cost)}
       ${stockMetric('Выручка за все товары',value)}
@@ -1607,8 +1681,12 @@ function renderProducts(){
     <div id="stockRows"></div></section></div>`;
   fillProducts();
 }
+function filteredStock(){
+  const key=stockQuery.trim().toLowerCase();
+  return stock().filter(p=>p.name.toLowerCase().includes(key));
+}
 function fillProducts(){
-  const key=stockQuery.trim().toLowerCase(),items=stock().filter(p=>p.name.toLowerCase().includes(key));
+  const items=filteredStock();
   $('stockRows').innerHTML=items.length?items.map(productRow).join(''):`<div class="nothing">Товар не найден<button data-act="clear-stock-search" class="link">Очистить поиск</button></div>`;
   for(const img of $('stockRows').querySelectorAll('img'))fillImage(img,findProduct(img.dataset.pid).photo);
 }
@@ -2092,6 +2170,291 @@ function retirePictures(older,newer,oldBackup){
   },12000);
 }
 
+// Витрина для клиентов. В шаблон и в PNG передаются только публичные поля.
+Object.assign(paths,{
+  shop:'<path d="M3 10v10h18V10M2 8l2-5h16l2 5M2 8a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0M9 20v-6h6v6"/>',
+  list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3" stroke-width="2.3"/>',
+  expand:'<path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/>'
+});
+let catalog=null,catalogJob=0;
+function openCatalog(){
+  if(!filteredStock().length){notify('Нет подходящих товаров. Очистите поиск.');return}
+  resetToast();
+  $('toast').replaceChildren();
+  $('modal').replaceChildren();
+  catalog={index:0,grid:false,qty:true,clean:false,scroll:window.scrollY,filtered:!!stockQuery.trim()};
+  document.body.classList.add('catalog-active');
+  document.querySelector('header').hidden=true;
+  $('warning').hidden=true;
+  document.title='В наличии';
+  renderCatalog();window.scrollTo(0,0);
+  $('catalogBack').focus({preventScroll:true});
+}
+function closeCatalog(){
+  if(!catalog)return;
+  const scroll=catalog.scroll;
+  catalog=null;catalogJob++;
+  document.body.classList.remove('catalog-active','catalog-clean');
+  document.querySelector('header').hidden=false;
+  document.title='Мой заработок';
+  resetToast();
+  render();window.scrollTo(0,scroll);
+  document.querySelector('[data-act="client"]')?.focus({preventScroll:true});
+}
+function togglePanel(){
+  if(!catalog)return;
+  catalog.clean=!catalog.clean;
+  document.body.classList.toggle('catalog-clean',catalog.clean);
+  $('catalogSheet')?.setAttribute('aria-label',catalog.clean?'Показать панель':'Скрыть панель');
+  window.scrollTo(0,0);
+}
+function catalogAction(act,value){
+  switch(act){
+    case 'catalog-back':closeCatalog();return;
+    case 'catalog-clean':togglePanel();return;
+    case 'catalog-layout':{
+      const first=catalog.index*(catalog.grid?4:6);
+      catalog.grid=value==='grid';
+      catalog.index=Math.floor(first/(catalog.grid?4:6));break;
+    }
+    case 'catalog-qty':catalog.qty=!catalog.qty;break;
+    case 'catalog-all':catalog.filtered=false;catalog.index=0;break;
+    case 'catalog-prev':if(!catalog.index)return;catalog.index--;break;
+    case 'catalog-next':if(catalog.index>=catalog.pages-1)return;catalog.index++;break;
+    default:return;
+  }
+  renderCatalog();window.scrollTo(0,0);
+}
+document.addEventListener('keydown',e=>{
+  if(!catalog||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='Escape'){
+    e.preventDefault();
+    if(!e.repeat){if(catalog.clean)togglePanel();else closeCatalog()}
+  }else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();catalogAction(e.key==='ArrowLeft'?'catalog-prev':'catalog-next');
+  }
+});
+let catalogSwipe=null;
+document.addEventListener('touchstart',e=>{
+  catalogSwipe=catalog&&e.touches.length===1&&e.target.closest('#catalogSheet')?e.touches[0]:null;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!catalogSwipe||!catalog||!e.changedTouches.length)return;
+  const dx=e.changedTouches[0].clientX-catalogSwipe.clientX,dy=e.changedTouches[0].clientY-catalogSwipe.clientY;
+  catalogSwipe=null;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.6)catalogAction(dx<0?'catalog-next':'catalog-prev');
+},{passive:true});
+
+async function renderCatalog(){
+  const job=++catalogJob;
+  const {grid,qty,filtered,clean}=catalog;
+  const items=filtered?filteredStock():stock();
+  const size=grid?4:6,pages=Math.max(1,Math.ceil(items.length/size));
+  const index=catalog.index=Math.min(catalog.index,pages-1);
+  catalog.pages=pages;
+  const visible=items.slice(index*size,(index+1)*size).map(({name,sell,qty:n,photo})=>({
+    name:name.trim().replace(/\s+/gu,' '),price:plain(sell),amount:qty?n+' шт.':'',photo
+  }));
+  const date=dayKey(new Date()),light=state.theme==='light';
+  $('tools').innerHTML=`<div class="catalog-bar">
+    <button id="catalogBack" class="catalog-return" data-act="catalog-back">${icon('left',18)}Назад</button>
+    <a class="primary" id="catalogDownload" aria-disabled="true">${icon('download',18)}Скачать PNG</a>
+  </div>
+  <div class="catalog-modes">
+    <div class="segment" aria-label="Вид товаров">
+      <button data-act="catalog-layout" data-value="list" title="Список" aria-label="Список" aria-pressed="${!grid}">${icon('list',18)}</button>
+      <button data-act="catalog-layout" data-value="grid" title="Карточки" aria-label="Карточки" aria-pressed="${grid}">${icon('home',17)}</button>
+    </div>
+    <button class="catalog-qty" data-act="catalog-qty" aria-pressed="${qty}"><span>${qty?icon('check',14):''}</span>Количество</button>
+    <button class="catalog-zoom" data-act="catalog-clean" title="Скрыть панель для скриншота">${icon('expand',16)}Без кнопок</button>
+  </div>
+  ${filtered?`<div class="catalog-filter">По поиску · ${productCount(items.length)}<button data-act="catalog-all" class="link">Показать все</button></div>`:''}`;
+  $('page').innerHTML=`<div class="catalog-stage">
+    <div class="catalog-pager" ${pages===1?'hidden':''}>
+      ${iconButton('catalog-prev','left','Предыдущая страница',index===0?'disabled':'')}
+      <span>Страница ${index+1} из ${pages}</span>
+      ${iconButton('catalog-next','right','Следующая страница',index===pages-1?'disabled':'')}
+    </div>
+    <div id="catalogSheet" role="button" tabindex="0" aria-label="${clean?'Показать':'Скрыть'} панель" data-act="catalog-clean">
+      <p class="catalog-loading" role="status">${visible.length?'Готовим фото…':'Нет товаров в наличии'}</p>
+    </div>
+    <div class="catalog-caption">${pages>1?'PNG сохранит текущую страницу. ':''}Нажмите на картинку, чтобы скрыть или вернуть панель.</div>
+    </div>`;
+  const sheet=$('catalogSheet');
+  sheet.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)togglePanel()}
+  };
+  if(!visible.length){
+    if(clean)togglePanel();
+    return;
+  }
+  try{
+    const artwork=await makeCatalogImage(visible,{grid,light,date,pages,index});
+    if(job!==catalogJob||!catalog)return;
+    const photo=new Image();
+    photo.alt='В наличии. '+visible.map(p=>[p.name,p.price,p.amount].filter(Boolean).join(' · ')).join(qty?' ':'. ');
+    photo.src=artwork.url;
+    photo.width=artwork.width;photo.height=artwork.height;
+    sheet.replaceChildren(photo);
+    const save=$('catalogDownload');
+    save.download='nalichie-'+date+(pages>1?'-'+(index+1):'')+'.png';
+    save.href=artwork.url;save.removeAttribute('aria-disabled');
+    if(artwork.missing){
+      document.querySelector('.catalog-caption').textContent='Не все фото открылись. Для этих товаров показан значок коробки.';
+    }
+  }catch{
+    if(job!==catalogJob||!catalog)return;
+    if(clean)togglePanel();
+    sheet.innerHTML='<p class="catalog-loading">Не удалось подготовить PNG. Можно сделать скриншот списка.</p>'+
+      visible.map(p=>`<div class="catalog-basic"><span>${esc(p.name)} ${esc(p.amount)}</span><b>${esc(p.price)}</b></div>`).join('');
+  }
+}
+
+// Создаём изображение независимо от разметки админки. Данные о доходах,
+// закупке и прибыли не участвуют ни в рисовании, ни в имени файла.
+async function catalogImage(source){
+  const img=new Image();
+  img.src=source;
+  await img.decode();
+  return img;
+}
+async function catalogSky(){
+  const svg=scene.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="314" ');
+  try{return await catalogImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg))}
+  catch{return null}
+}
+function drawRounded(ctx,x,y,w,h,r,color){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();ctx.fillStyle=color;ctx.fill();
+}
+function catalogFont(ctx,size,bold=true){
+  ctx.font=(bold?'700 ':'500 ')+size+'px Manrope, -apple-system, "Segoe UI", Arial, sans-serif';
+}
+function catalogText(ctx,text,x,y,size,color,align='left',max=1080,bold=true){
+  catalogFont(ctx,size,bold);ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';
+  ctx.fillText(text,x,y,max);
+}
+function wrapName(ctx,name,maxWidth,size){
+  catalogFont(ctx,size);
+  const lines=[];
+  let line='';
+  for(const word of name.split(' ')){
+    const merged=line?line+' '+word:word;
+    if(ctx.measureText(merged).width<=maxWidth){line=merged;continue}
+    if(line){lines.push(line);line=''}
+    for(const c of word){
+      if(line&&ctx.measureText(line+c).width>maxWidth){lines.push(line);line=''}
+      line+=c;
+    }
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+function drawProductPicture(ctx,img,x,y,w,h,theme){
+  ctx.save();
+  drawRounded(ctx,x,y,w,h,27,img?'#ffffff':theme.blank);
+  ctx.clip();
+  if(img){
+    const factor=Math.min(w/img.naturalWidth,h/img.naturalHeight);
+    const width=img.naturalWidth*factor,height=img.naturalHeight*factor;
+    ctx.drawImage(img,x+(w-width)/2,y+(h-height)/2,width,height);
+  }else{
+    const scale=Math.min(w,h)/42;
+    ctx.translate(x+w/2-12*scale,y+h/2-12*scale);ctx.scale(scale,scale);
+    ctx.strokeStyle=theme.accent;ctx.lineWidth=1.4;ctx.lineJoin='round';ctx.lineCap='round';
+    ctx.stroke(new Path2D('M12 2 21 7V17L12 22 3 17V7ZM3 7 12 12 21 7M12 12V22M7.5 4.5 16.5 9.5V13'));
+  }
+  ctx.restore();
+}
+function drawQuantity(ctx,text,x,y,theme){
+  if(!text)return;
+  ctx.fillStyle=theme.dot;ctx.beginPath();ctx.arc(x+8,y,8,0,Math.PI*2);ctx.fill();
+  catalogText(ctx,text,x+30,y,35,theme.muted,'left',335,false);
+}
+async function makeCatalogImage(products,{grid,light,date,pages,index}){
+  const theme=light?
+    {bg:'#f3f2fb',card:'#ffffff',ink:'#26233b',muted:'#59576e',accent:'#6043bb',blank:'#efebfc',dot:'#18905f'}:
+    {bg:'#121319',card:'#20212b',ink:'#f8f7ff',muted:'#c8c7d9',accent:'#c7b4ff',blank:'#322e49',dot:'#76dbac'};
+  const [sky,images]=await Promise.all([catalogSky(),Promise.all(products.map(async p=>{
+    if(!p.photo)return null;
+    try{return await catalogImage(await getPicture(p.photo))}catch{return null}
+  }))]);
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  const width=1200,inset=34,gap=22,head=314;
+  const columns=grid&&products.length>1?2:1;
+  const cardWidth=(width-2*inset-gap*(columns-1))/columns;
+  const coverHeight=grid?(columns===1?630:434):168;
+  const lineSize=grid?43:46;
+  const titleWidth=grid?cardWidth-60:cardWidth-262;
+  const cards=products.map((p,i)=>{
+    // При трёх товарах последняя карточка занимает всю ширину.
+    const wide=columns===2&&products.length===3&&i===2;
+    const lines=wrapName(ctx,p.name,wide?width-2*inset-coverHeight-92:titleWidth,lineSize);
+    const h=wide?Math.max(coverHeight+38,lines.length*54+186)
+      :grid?coverHeight+150+lines.length*54:Math.max(214,114+lines.length*57);
+    return {...p,img:images[i],lines,h,wide};
+  });
+  let y=inset+head+gap;
+  for(let i=0;i<cards.length;i+=columns){
+    const row=cards.slice(i,i+columns),rowHeight=Math.max(...row.map(p=>p.h));
+    row.forEach((p,j)=>Object.assign(p,{x:inset+j*(cardWidth+gap),y,h:rowHeight}));
+    y+=rowHeight+gap;
+  }
+  canvas.width=width;canvas.height=y-gap+inset;
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.fillStyle=theme.bg;ctx.fillRect(0,0,width,canvas.height);
+  ctx.save();
+  drawRounded(ctx,inset,inset,width-2*inset,head,42,'#d7d1ff');ctx.clip();
+  if(sky)ctx.drawImage(sky,inset,inset,width-2*inset,head);
+  catalogText(ctx,'В наличии',inset+55,inset+122,94,'#24203e','left',610);
+  const label=dateTitle(date,true).replace(/ г\.$/,'');
+  catalogText(ctx,label,inset+59,inset+217,40,'#494365','left',556,false);
+  if(pages>1){
+    drawRounded(ctx,width-inset-166,inset+26,138,58,29,'#211d42d9');
+    catalogText(ctx,(index+1)+' / '+pages,width-inset-97,inset+55,30,'#fff','center',118);
+  }
+  ctx.restore();
+  for(const p of cards){
+    const {x,y,h,img,lines,price,amount}=p;
+    drawRounded(ctx,x,y,p.wide?width-2*inset:cardWidth,h,38,theme.card);
+    if(p.wide){
+      drawProductPicture(ctx,img,x+19,y+(h-coverHeight)/2,coverHeight,coverHeight,theme);
+      const left=x+coverHeight+60,room=width-2*inset-coverHeight-92;
+      const top=y+(h-(lines.length-1)*54-(amount?157:91))/2;
+      lines.forEach((line,j)=>catalogText(ctx,line,left,top+j*54,lineSize,theme.ink,'left',room));
+      const baseline=top+(lines.length-1)*54+91;
+      catalogText(ctx,price,left,baseline,48,theme.accent,'left',room);
+      drawQuantity(ctx,amount,left,baseline+66,theme);
+    }else if(grid){
+      drawProductPicture(ctx,img,x+19,y+19,cardWidth-38,coverHeight,theme);
+      lines.forEach((line,j)=>catalogText(ctx,line,x+30,y+coverHeight+70+j*54,lineSize,theme.ink,'left',titleWidth));
+      const room=cardWidth-62;
+      catalogFont(ctx,35,false);
+      const qWidth=amount?ctx.measureText(amount).width+52:0;
+      const separate=qWidth>178||price.length>12;
+      if(amount&&separate){
+        catalogFont(ctx,35,false);
+        const badge=Math.ceil(ctx.measureText(amount).width)+70;
+        drawRounded(ctx,x+31,y+31,badge,65,32,theme.card);
+        drawQuantity(ctx,amount,x+49,y+64,theme);
+      }else if(amount)drawQuantity(ctx,amount,x+cardWidth-30-qWidth+18,y+h-60,theme);
+      catalogText(ctx,price,x+30,y+h-60,48,theme.accent,'left',room-(separate?0:qWidth));
+    }else{
+      drawProductPicture(ctx,img,x+23,y+(h-coverHeight)/2,coverHeight,coverHeight,theme);
+      const textX=x+225,firstY=y+h/2-((lines.length-1)*57+72)/2;
+      lines.forEach((line,j)=>catalogText(ctx,line,textX,firstY+57*j,lineSize,theme.ink,'left',titleWidth));
+      const baseY=firstY+57*(lines.length-1)+72;
+      drawQuantity(ctx,amount,textX,baseY,theme);
+      if(amount)catalogText(ctx,price,x+cardWidth-35,baseY,51,theme.accent,'right',titleWidth-316);
+      else catalogText(ctx,price,textX,baseY,51,theme.accent,'left',titleWidth);
+    }
+  }
+  const url=canvas.toDataURL('image/png');
+  if(!url.startsWith('data:image/png;'))throw Error('PNG');
+  return {url,width,height:canvas.height,missing:products.some((p,i)=>p.photo&&!images[i])};
+}
+
 // Общие обработчики для главной страницы и модальных окон.
 function go(where){
   tab=where;render();window.scrollTo(0,0);
@@ -2100,6 +2463,7 @@ document.addEventListener('click',event=>{
   const b=event.target.closest('[data-act]');
   if(!b||b.disabled)return;
   const {act,value}=b.dataset;
+  if(catalog){catalogAction(act,value);return}
   const byYear=tab==='stats'&&yearView;
   switch(act){
     case 'tab':
@@ -2107,6 +2471,7 @@ document.addEventListener('click',event=>{
       go(value);break;
     case 'home':chooseMonth(nowMonth);go('home');break;
     case 'today':if(modal.open)closeDialog();chooseMonth(nowMonth);render();break;
+    case 'client':openCatalog();break;
     case 'new-product':productForm();break;
     case 'edit-product':productForm(value);break;
     case 'remove-photo':clearPhoto();break;
