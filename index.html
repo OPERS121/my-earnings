@@ -787,6 +787,22 @@ button:disabled{cursor:wait;opacity:.55}
 /* Для клиентов */
 .inventory-buttons,.client-button,.catalog-bar,.catalog-return,#catalogDownload,.catalog-modes,.catalog-qty,.catalog-zoom,.catalog-filter,.catalog-pager{display:flex;align-items:center}
 .inventory-buttons{gap:10px}
+.inventory-buttons{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;width:100%}
+.inventory-buttons button{width:100%;white-space:nowrap}
+.inventory-buttons .client-button{justify-content:center}
+.group-add-actions{justify-content:stretch}
+.group-add-actions button{width:100%;min-height:48px}
+.group-manager-list{gap:10px}
+.group-manager-row{padding:14px;min-height:76px;align-items:center}
+.group-row-info{min-width:0;display:grid;gap:4px}
+.group-row-info strong{font-size:15px;overflow-wrap:anywhere}
+.group-row-info small{color:var(--muted);font-size:12px}
+.group-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.group-row-actions .sm{min-height:38px;padding-inline:11px}
+.group-rename-form{width:100%;display:grid;gap:10px}
+.group-rename-form input{margin:0!important}
+.group-empty{padding:12px 0}
+
 .inventory-buttons button{min-height:45px}
 .inventory-buttons .client-button{font-size:14px}
 .inventory-buttons .add-item>span::first-letter{text-transform:uppercase}
@@ -823,6 +839,14 @@ button:disabled{cursor:wait;opacity:.55}
 .catalog-clean #catalogSheet img{max-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));object-fit:contain;background:#121319}
 [data-theme=light] .catalog-clean #catalogSheet img{background:#f3f2fb}
 @media(max-width:580px){
+  .inventory-buttons{grid-template-columns:1fr 1fr;gap:9px}
+  .inventory-buttons .client-button{grid-column:1 / -1;min-height:46px}
+  .inventory-buttons .add-item{min-height:46px}
+  .inventory-buttons button{font-size:13px}
+  .group-manager-row{align-items:flex-start;flex-direction:column;gap:12px}
+  .group-row-actions{width:100%;justify-content:flex-start}
+  .group-row-actions button{flex:1}
+  .group-rename-form .group-row-actions{justify-content:stretch}
   .inventory-buttons{gap:7px}
   .inventory-buttons button{min-height:40px;border-radius:11px;padding:0 12px;gap:5px;font-size:13px}
   .inventory-buttons .client-button{font-size:13px}
@@ -1669,8 +1693,11 @@ Object.assign(paths,{
   minus:'<path d="M5 12h14"/>',
   bag:'<path d="M4 7h16l1 13H3L4 7Zm4 3V6a4 4 0 1 1 8 0v4"/>'
 });
-let stockQuery='',draftPhoto='',photoJob=0,stockGroup='';
-const stock=()=>state.products.filter(p=>p.qty>0);
+let stockQuery='',draftPhoto='',photoJob=0,stockGroup='',editingGroupId='';
+const stock=()=>state.products.filter(p=>p.qty>0).sort((a,b)=>
+  a.name.localeCompare(b.name,'ru',{sensitivity:'base',numeric:true}) ||
+  (a.variant||'').localeCompare(b.variant||'','ru',{sensitivity:'base',numeric:true})
+);
 const findProduct=id=>state.products.find(p=>p.id===id);
 const productLabel=p=>[p.name,p.variant].filter(Boolean).join(' · ');
 const variantLine=p=>p?.variant?`<span class="product-variant">${esc(p.variant)}</span>`:'';
@@ -1935,25 +1962,42 @@ async function previewRestock(fields){
 }
 
 function groupManager(){
+  const groups=state.productGroups;
   show('Группы товаров',`<form id="groupForm" novalidate>
-    <p>Создавайте свои группы, например «Одежда», «Аксессуары» или «Новинки». Выберите группу при добавлении товара.</p>
+    <p>Создавайте группы с удобными названиями и распределяйте по ним товары. Название можно изменить позже — товары останутся в своей группе.</p>
     <label>Название новой группы<input id="groupName" maxlength="40" placeholder="Например, Одежда" autocomplete="off" required></label>
-    <div class="form-end"><button class="primary" type="submit">Добавить группу</button></div>
-    <div class="group-manager-list">${state.productGroups.length?state.productGroups.map(g=>`<div class="group-manager-row"><span>${esc(g.name)} <small>${state.products.filter(p=>p.groupId===g.id&&p.qty>0).length} товаров</small></span><button type="button" class="link danger" data-act="delete-group" data-value="${esc(g.id)}">Удалить</button></div>`).join(''):'<p>Пока нет групп. Добавьте первую выше.</p>'}</div>
+    <div class="form-end group-add-actions"><button class="primary" type="submit">${icon('plus',17)}Добавить группу</button></div>
+    <div class="group-manager-list">${groups.length?groups.map(g=>`<div class="group-manager-row">
+      ${editingGroupId===g.id?`<form class="group-rename-form" id="groupRenameForm" data-id="${esc(g.id)}">
+        <input id="renameGroupName" maxlength="40" value="${esc(g.name)}" aria-label="Новое название группы" required>
+        <div class="group-row-actions"><button type="submit" class="tint sm">${icon('check',15)}Сохранить</button><button type="button" class="soft sm" data-act="cancel-group-edit">Отмена</button></div>
+      </form>`:`<div class="group-row-info"><strong>${esc(g.name)}</strong><small>${state.products.filter(p=>p.groupId===g.id&&p.qty>0).length} товаров</small></div>
+        <div class="group-row-actions"><button type="button" class="soft sm" data-act="edit-group" data-value="${esc(g.id)}">${icon('edit',15)}Изменить</button><button type="button" class="link danger" data-act="delete-group" data-value="${esc(g.id)}">Удалить</button></div>`}
+    </div>`).join(''):'<p class="group-empty">Пока нет групп. Добавьте первую выше.</p>'}</div>
   </form>`);
+}
+function renameGroup(form){
+  const id=form.dataset.id,group=state.productGroups.find(g=>g.id===id);
+  const name=$('renameGroupName').value.trim();
+  if(!group)return;
+  if(!name)return notify('Введите название группы.');
+  if(state.productGroups.some(g=>g.id!==id&&g.name.toLocaleLowerCase('ru')===name.toLocaleLowerCase('ru')))return notify('Группа с таким названием уже существует.');
+  if(!commit({...state,productGroups:state.productGroups.map(g=>g.id===id?{...g,name}:g)}))return;
+  editingGroupId='';groupManager();renderProducts();notify('Название группы изменено');
 }
 function deleteGroup(id){
   const group=state.productGroups.find(g=>g.id===id);if(!group)return;
   if(!commit({...state,productGroups:state.productGroups.filter(g=>g.id!==id),products:state.products.map(p=>p.groupId===id?{...p,groupId:''}:p)}))return;
+  if(editingGroupId===id)editingGroupId='';
   stockGroup='';groupManager();renderProducts();
 }
 function saveGroup(form){
   const name=$('groupName').value.trim();
   if(!name)return notify('Введите название группы.');
-  if(state.productGroups.some(g=>g.name.toLowerCase()===name.toLowerCase()))return notify('Такая группа уже есть.');
+  if(state.productGroups.some(g=>g.name.toLocaleLowerCase('ru')===name.toLocaleLowerCase('ru')))return notify('Такая группа уже есть.');
   if(state.productGroups.length>=100)return notify('Можно создать не более 100 групп.');
   if(!commit({...state,productGroups:[...state.productGroups,{id:uid(),name}]}))return;
-  groupManager();renderProducts();notify('Группа добавлена');
+  editingGroupId='';groupManager();renderProducts();notify('Группа добавлена');
 }
 function productForm(id=''){
   const p=id?findProduct(id):null;
@@ -2559,6 +2603,8 @@ document.addEventListener('click',event=>{
     case 'stock-group':stockGroup=value==='all'?'':value;renderProducts();break;
     case 'manage-groups':groupManager();break;
     case 'delete-group':deleteGroup(value);break;
+    case 'edit-group':editingGroupId=value;groupManager();break;
+    case 'cancel-group-edit':editingGroupId='';groupManager();break;
     case 'new-product':productForm();break;
     case 'edit-product':productForm(value);break;
     case 'remove-photo':clearPhoto();break;
@@ -2630,6 +2676,7 @@ document.addEventListener('submit',e=>{
     }
     case 'productForm':saveProduct(form);break;
     case 'groupForm':saveGroup(form);break;
+    case 'groupRenameForm':renameGroup(form);break;
     case 'incomeForm':saveEntry(form);break;
     case 'goalForm':saveGoal(form);break;
     case 'restoreForm':restore(form);break;
