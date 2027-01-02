@@ -128,7 +128,7 @@ h1 button svg{color:var(--muted);stroke-width:2.4}
 .plot{position:relative;height:171px;margin:32px 0 34px;isolation:isolate;font-variant-numeric:tabular-nums}
 .plot.scaled{margin-left:46px}
 .guideline{position:absolute;width:100%;height:0;border-top:1px dashed var(--grid);pointer-events:none}
-.guideline:nth-child(5){border-top-style:solid}
+.guideline.baseline{border-top-style:solid;border-top-color:var(--faint)}
 .guideline>span{position:absolute;right:calc(100% + 9px);top:0;transform:translateY(-50%);font-size:11px;color:var(--faint);white-space:nowrap}
 .bars{height:100%;width:100%;display:flex;position:relative}
 .bar-slot{flex:1;height:100%;position:relative;display:flex;align-items:flex-end}
@@ -136,6 +136,11 @@ h1 button svg{color:var(--muted);stroke-width:2.4}
 .positive .bar{min-height:3px}
 .monthly .bar,.yearly .bar{border-radius:4px 4px 1px 1px}
 .current .bar{background:linear-gradient(#deceff,#ab8cfb)}
+.negative .bar{min-height:3px;background:var(--red);border-radius:1px 1px 6px 6px}
+.flat .bar{min-height:3px;background:var(--muted)}
+.negative .bar-sum,.entry-amount.loss,.split.loss .value-row b,.cal-day.loss:not(.today) small{color:var(--red)}
+.split.loss .track span{background:var(--red)}
+.entry-amount.neutral{color:var(--muted)}
 .bar-sum{position:absolute;bottom:calc(100% + 6px);font-size:11px;white-space:nowrap;color:var(--muted)}
 .axis-label{position:absolute;top:calc(100% + 14px);white-space:nowrap;color:var(--muted);font-weight:400;font-size:12px}
 .current .axis-label{color:var(--accent);font-weight:700}
@@ -533,6 +538,11 @@ dialog #toast{position:sticky;transform:none;bottom:0;left:auto;margin:15px auto
 .product-row:last-child{border-bottom:none;padding-bottom:0}
 .product-text{min-width:0}
 .product-text h3{font-size:16px;line-height:1.4}
+.product-variant{display:block;overflow-wrap:anywhere;line-height:1.35;font-size:14px;color:var(--muted);font-weight:500;margin-top:3px}
+.share-name .product-variant,.entry-text .product-variant{font-size:13px;margin-top:1px}
+.entry-text:has(.product-variant){gap:2px}
+.entry-text .product-variant{color:var(--accent);margin-bottom:2px}
+.optional-field{font-size:12px;font-weight:400;color:var(--muted);float:right}
 .product-photo,#photoArea{width:82px;aspect-ratio:1;border-radius:15px;overflow:hidden;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-size:11px}
 .product-photo.fallback{background:linear-gradient(135deg,#b8a7ff1e,#b8a7ff09),var(--surface)}
 .product-photo img,#photoArea img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover}
@@ -946,7 +956,7 @@ const flagArt=`<svg class="goal-art" viewBox="0 0 170 162" fill="none" aria-hidd
 </svg>`;
 
 // Деньги хранятся в целых копейках. Ключ первой версии никогда не перезаписывается.
-const LEGACY='my-earnings-byn-v1', V2='my-earnings-byn-v2', KEY='my-earnings-byn-v3', BEFORE=KEY+'-before-restore';
+const LEGACY='my-earnings-byn-v1', V2='my-earnings-byn-v2', V3='my-earnings-byn-v3', KEY='my-earnings-byn-v4', BEFORE=KEY+'-before-restore';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[k]);
 const pad=n=>String(n).padStart(2,'0');
@@ -966,13 +976,14 @@ const numFmt=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFract
 const absMoney=c=>numFmt.format(Math.round(c)/100);
 const money=c=>privateMode?'••••':absMoney(c);
 const fmt=c=>money(c)+' BYN';
+const signedMoney=c=>(!privateMode&&c>0?'+':'')+fmt(c);
 const plain=c=>absMoney(c)+' BYN';
 const plural=(n,a,b,c)=>n%100>=11&&n%100<=14?c:n%10===1?a:n%10>=2&&n%10<=4?b:c;
 const dayCount=n=>n+' '+plural(n,'день','дня','дней');
 const entryCount=n=>n+' '+plural(n,'запись','записи','записей');
 const sum=list=>list.reduce((s,x)=>s+x.cents,0);
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
-const blank=()=>({version:3,currency:'BYN',products:[],entries:[],goals:{},theme:'dark'});
+const blank=()=>({version:4,currency:'BYN',products:[],entries:[],goals:{},theme:'dark'});
 const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const validMonth=m=>typeof m==='string'&&/^[1-9]\d{3}-(0[1-9]|1[012])$/.test(m);
 const validDate=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&validMonth(k.slice(0,7))&&dayKey(asDate(k))===k;
@@ -985,6 +996,7 @@ function parseAmount(str){
 }
 function check(ok,message='Файл повреждён или имеет неверный формат.'){if(!ok)throw Error(message)}
 function checkedString(s,max){check(typeof s==='string'&&s.length<=max);return s}
+function cleanVariant(value=''){return checkedString(value,80).trim().replace(/\s+/gu,' ')}
 function validProductId(id){return typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(id)}
 function isJPEG(s){return typeof s==='string'&&s.length<=350000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(s)}
 function isPhotoRef(s){return typeof s==='string'&&/^img-[a-zA-Z0-9_-]{1,100}$/.test(s)}
@@ -996,12 +1008,12 @@ function inventoryTotals(items){
 function validate(data,fromFile=false){
   const legacy=Array.isArray(data);
   if(legacy)data={...blank(),entries:data};
-  check(isObj(data)&&[2,3].includes(data.version)&&data.currency==='BYN'&&Array.isArray(data.entries)&&isObj(data.goals),'Выберите JSON-копию приложения «Мой заработок» в BYN.');
+  check(isObj(data)&&[2,3,4].includes(data.version)&&data.currency==='BYN'&&Array.isArray(data.entries)&&isObj(data.goals),'Выберите JSON-копию приложения «Мой заработок» в BYN.');
   const state=blank(),ids=new Set();
   check(['dark','light'].includes(data.theme));
   state.theme=data.theme;
   const products=new Set();
-  if(data.version===3){
+  if(data.version>=3){
     check(Array.isArray(data.products),'В копии отсутствует список товаров.');
     for(const item of data.products){
       check(isObj(item)&&validProductId(item.id)&&!products.has(item.id),'Неверный или повторяющийся код товара.');
@@ -1009,11 +1021,12 @@ function validate(data,fromFile=false){
       check(name&&(buy===0||validMoney(buy))&&validMoney(sell),'Проверьте название и цены товара.');
       check(Number.isSafeInteger(qty)&&qty>=0&&qty<=999999999,'Количество должно быть целым числом.');
       check(photo===''||isJPEG(photo)||(!fromFile&&isPhotoRef(photo)),'Повреждено фото товара в копии.');
-      state.products.push({id,name,buy,sell,qty,photo});
+      state.products.push({id,name,variant:cleanVariant(item.variant),buy,sell,qty,photo});
       products.add(id);
     }
     check(Object.values(inventoryTotals(state.products)).every(Number.isSafeInteger),'Итоговая стоимость слишком велика.');
   }
+  let gross=0,cost=0;
   for(const item of data.entries){
     check(isObj(item)&&validDate(item.date)&&typeof item.id==='string'&&item.id.length>0&&item.id.length<=160&&!ids.has(item.id));
     ids.add(item.id);
@@ -1024,19 +1037,29 @@ function validate(data,fromFile=false){
       cents=Math.round(item.amount*100);
       check(Math.abs(cents/100-item.amount)<0.000001);
     }
-    check(validMoney(cents),'В копии есть некорректная сумма дохода.');
     let sale;
-    if(data.version===3&&item.sale!==undefined){
+    if(data.version>=3&&!legacy&&item.sale!==undefined){
       const snap=item.sale;
       check(isObj(snap)&&products.has(snap.productId)&&(snap.buy===0||validMoney(snap.buy)),'Продажа не связана с товаром.');
       const name=checkedString(snap.name,100).trim();
       check(name);
-      sale={productId:snap.productId,name,buy:snap.buy};
+      // В версии 3 cents содержало выручку. Берём цены из самой продажи,
+      // чтобы изменения карточки не влияли на доход за прошедшие дни.
+      const sell=data.version===3?cents:snap.sell;
+      check(validMoney(sell),'Проверьте цену в записи о продаже.');
+      const profit=sell-snap.buy;
+      check(data.version===3||cents===profit,'Прибыль в копии не совпадает с разницей цен.');
+      cents=profit;
+      sale={productId:snap.productId,name,variant:cleanVariant(snap.variant),buy:snap.buy,sell};
+      gross+=sell;cost+=snap.buy;
+    }else{
+      check(validMoney(cents),'В копии есть некорректная сумма дохода.');
+      gross+=cents;
     }
     state.entries.push({id:item.id,date:item.date,cents,createdAt:item.createdAt,...(sale?{sale}:{}),
       source:checkedString(item.source??'',50),note:checkedString(item.note??'',250)});
   }
-  check(Number.isSafeInteger(sum(state.entries)),'Общая сумма слишком велика.');
+  check(Number.isSafeInteger(gross)&&Number.isSafeInteger(cost),'Общая сумма слишком велика.');
   for(const [m,g] of Object.entries(data.goals)){
     check(validMonth(m)&&isObj(g)&&validMoney(g.cents)&&Number.isInteger(g.mask)&&g.mask>=1&&g.mask<=127);
     const name=checkedString(g.name,70);
@@ -1049,7 +1072,7 @@ let today=dayKey(new Date()),nowMonth=today.slice(0,7),month=nowMonth,selected=t
 let tab='home',chartSpan='week',yearView=false,historyAll=true,query='',limit=30,statsLimit=15,privateMode=false;
 let blocked=false,offline=false,raw=null,state=blank(),legacyRaw=null,legacyLoaded=false;
 let pendingExternal=false;
-function oldData(){return localStorage.getItem(V2)??localStorage.getItem(LEGACY)}
+function oldData(){return localStorage.getItem(V3)??localStorage.getItem(V2)??localStorage.getItem(LEGACY)}
 function load(){
   try{
     raw=localStorage.getItem(KEY);
@@ -1108,7 +1131,7 @@ function commit(next,{restore=false}={}){
 }
 function preRestore(){
   if(offline)return null;
-  try{return localStorage.getItem(BEFORE)??localStorage.getItem(V2+'-before-restore')}catch{return null}
+  try{return localStorage.getItem(BEFORE)??localStorage.getItem(V3+'-before-restore')??localStorage.getItem(V2+'-before-restore')}catch{return null}
 }
 function mergeCopy(copy){
   const ids=new Set(state.entries.map(e=>e.id));
@@ -1146,7 +1169,7 @@ function planFor(m,g,earned){
   const left=dates.filter(k=>k>=today).length;
   const remaining=Math.max(0,g.cents-earned);
   return {left,days:dates.length,remaining,rate:left?Math.ceil(remaining/left):0,
-    baseline:Math.ceil(g.cents/dates.length),percent:earned>=g.cents?100:Math.floor(100*earned/g.cents)};
+    baseline:Math.ceil(g.cents/dates.length),percent:earned>=g.cents?100:Math.max(0,Math.floor(100*earned/g.cents))};
 }
 function defaultDay(m){return m===nowMonth?today:m+'-01'}
 function chooseMonth(m,day=defaultDay(m)){
@@ -1197,7 +1220,7 @@ function render(){
 }
 function overview(s){
   const current=month===nowMonth;
-  const todayValue=current?(s.days.get(today)||0):Math.max(0,...s.days.values());
+  const todayValue=current?(s.days.get(today)||0):s.active?Math.max(...s.days.values()):0;
   return `<div class="board">
     <section class="hero ${money(todayValue).length+money(s.average).length>14?'wide-numbers':''}" aria-label="Сводка за месяц">
       ${scene}
@@ -1225,8 +1248,8 @@ function overview(s){
 function miniSummary(s){
   const [date,best]=[...s.days].sort((a,b)=>b[1]-a[1])[0];
   return `<div class="mini-summary">
-    <div><span>Дней с доходом</span><b>${s.active} из ${s.length}</b></div>
-    <div><span>В среднем за день с доходом</span><b>${fmt(s.total/s.active)}</b></div>
+    <div><span>Дней с записями</span><b>${s.active} из ${s.length}</b></div>
+    <div><span>В среднем за активный день</span><b>${fmt(s.total/s.active)}</b></div>
     <button class="best" data-act="day" data-value="${date}"><span>Лучший день · ${dateTitle(date)}</span><b>${fmt(best)}</b></button>
   </div>`;
 }
@@ -1257,28 +1280,32 @@ function chartCard(s,isStats=false){
   let rows;
   if(yearly){
     const groups=groupBy(s.entries,x=>x.date.slice(0,7));
-    rows=shortMonths.map((label,i)=>{const k=month.slice(0,4)+'-'+pad(i+1);return {k,label,v:groups.get(k)||0}});
+    rows=shortMonths.map((label,i)=>{const k=month.slice(0,4)+'-'+pad(i+1);return {k,label,v:groups.get(k)||0,has:groups.has(k)}});
   }else{
     const end=month===nowMonth?today:month<nowMonth?s.last:month+'-07';
     const keys=weekly?Array.from({length:7},(_,i)=>shift(end,i-6)):allDays(month);
     const vals=weekly?groupBy(state.entries.filter(e=>e.date>=keys[0]&&e.date<=end),x=>x.date):s.days;
-    rows=keys.map((k,i)=>({k,label:weekly?week[weekday(k)]:i===0||i%5===4||i===keys.length-1&&keys.length%5>2?+k.slice(-2):'',v:vals.get(k)||0}));
+    rows=keys.map((k,i)=>({k,label:weekly?week[weekday(k)]:i===0||i%5===4||i===keys.length-1&&keys.length%5>2?+k.slice(-2):'',v:vals.get(k)||0,has:vals.has(k)}));
   }
-  const max=Math.max(0,...rows.map(r=>r.v)),plotMax=scaleMax(max);
+  const max=Math.max(0,...rows.map(r=>r.v)),min=Math.min(0,...rows.map(r=>r.v));
+  const any=rows.some(r=>r.has),step=scaleMax(max-min)/4;
+  const below=Math.ceil(-min/step),above=max||min?Math.ceil(max/step):4;
+  const ticks=above+below,range=ticks*step;
   const buttons=isStats?'':segmented([['week','7 дней'],['month','Месяц']],chartSpan,'span');
-  const labels=[4,3,2,1,0].map(n=>`<div class="guideline" style="top:${100-n*25}%"><span>${max&&!privateMode?compact(plotMax*n/4):''}</span></div>`).join('');
-  const bars=rows.map(({k,label,v},i)=>{
+  const labels=Array.from({length:ticks+1},(_,i)=>`<div class="guideline ${i===above?'baseline':''}" style="top:${100*i/ticks}%"><span>${any&&!privateMode?compact((above-i)*step):''}</span></div>`).join('');
+  const bars=rows.map(({k,label,v,has},i)=>{
     const active=k===today||k===nowMonth;
     const tip=(yearly?monthTitle(k):dateTitle(k))+' · '+fmt(v);
-    return `<button type="button" class="bar-slot ${active?'current':''} ${v?'positive':''}" data-act="${yearly?'select-month':'day'}" data-value="${k}" aria-label="${tip}">
-      <span class="bar" style="height:${v?Math.max(1,100*v/plotMax):0}%">${weekly&&v?`<small class="bar-sum">${privateMode?'••':compact(v)}</small>`:''}</span>
+    const bottom=100*(below*step+Math.min(0,v))/range;
+    return `<button type="button" class="bar-slot ${active?'current':''} ${v<0?'negative':v?'positive':has?'flat':''}" data-act="${yearly?'select-month':'day'}" data-value="${k}" aria-label="${tip}">
+      <span class="bar" style="bottom:${bottom}%;height:${100*Math.abs(v)/range}%">${weekly&&has?`<small class="bar-sum">${privateMode?'••':compact(v)}</small>`:''}</span>
       <span class="axis-label">${label}${weekly?' '+Number(k.slice(-2)):''}</span>
       <span class="tip ${i<rows.length*.33?'start':i>=rows.length*.67?'end':''}">${tip}</span></button>`;
   }).join('');
   return `<section class="card chart-card">${cardHead(yearly?'Доход по месяцам':'Доход по дням',buttons)}
-    <div class="plot ${max&&!privateMode?'scaled':''} ${weekly?'weekly':yearly?'yearly':'monthly'}">
+    <div class="plot ${any&&!privateMode?'scaled':''} ${weekly?'weekly':yearly?'yearly':'monthly'}">
       ${labels}<div class="bars">${bars}</div>
-      ${max?'':`<div class="chart-empty">${icon('stats',25)}<b>Пока нет данных</b><span>Здесь появится график доходов</span></div>`}
+      ${any?'':`<div class="chart-empty">${icon('stats',25)}<b>Пока нет данных</b><span>Здесь появится график доходов</span></div>`}
     </div></section>`;
 }
 function scaleMax(n){
@@ -1287,6 +1314,7 @@ function scaleMax(n){
   return Math.ceil(([1,1.5,2,2.5,3,4,5,6,8,10].find(t=>t>=a)||10)*q)*4;
 }
 function compact(c){
+  if(c<0)return '−'+compact(-c);
   const v=c/100;
   if(v<10000)return String(+v.toFixed(2)).replace('.',',');
   const [u,suffix]=v<1e6?[1e3,'к']:v<1e9?[1e6,'м']:v<1e12?[1e9,'млрд']:[1e12,'трлн'];
@@ -1300,9 +1328,9 @@ function calendarGrid(s,mini=false){
     const v=s.days.get(k)||0,caption=privateMode?'••':compact(v);
     const title=dateTitle(k,true)+' · '+fmt(v);
     return `<button data-act="day" data-value="${k}" aria-label="${title}" title="${title}"
-      ${!mini?'aria-pressed="'+(k===selected)+'"':''} class="cal-day ${k===today?'today':''} ${v?'paid':''} ${k>today?'later':''}">
+      ${!mini?'aria-pressed="'+(k===selected)+'"':''} class="cal-day ${k===today?'today':''} ${s.days.has(k)?'paid':''} ${v<0?'loss':''} ${k>today?'later':''}">
       <span>${Number(k.slice(-2))}</span>
-      <small class="${caption.length>5?'tiny':''}">${v?caption:'&nbsp;'}</small></button>`;
+      <small class="${caption.length>5?'tiny':''}">${s.days.has(k)?caption:'&nbsp;'}</small></button>`;
   }).join('');
   return `<div class="calendar ${mini?'mini':'large'}">${week.map(d=>'<span class="weekday">'+d+'</span>').join('')}${cells}</div>`;
 }
@@ -1310,7 +1338,7 @@ function calendarPage(s){
   const list=ordered(s.entries.filter(e=>e.date===selected));
   return `<div class="pair cal-page">
     <section class="card full-cal">${cardHead('Календарь доходов','<span class="dim">BYN</span>')}
-      ${calendarGrid(s)}<div class="cal-total"><span>За месяц · ${dayCount(s.active)} с доходом</span><b>${fmt(s.total)}</b></div>
+      ${calendarGrid(s)}<div class="cal-total"><span>За месяц · ${dayCount(s.active)} с записями</span><b>${fmt(s.total)}</b></div>
     </section>
     <section class="card day-detail" id="details">
       ${cardHead(dateTitle(selected)+', '+week[weekday(selected)].toLowerCase(),selected<=today?`<button class="tint sm" data-act="add-day" data-value="${selected}">${icon('plus',17)}Добавить</button>`:'')}
@@ -1325,8 +1353,8 @@ function entryList(list,message,mode='regular'){
     const hint=[e.sale?'Продажа':'',mode==='day'?'':dateTitle(e.date,mode==='all'),time,e.sale?'':e.note].filter(Boolean).join(' · ');
     return `<button class="entry" data-act="edit" data-value="${esc(e.id)}" title="${e.sale?'Подробности продажи':'Изменить поступление'}">
       <span class="entry-icon">${icon(e.sale?'products':'income',19)}</span>
-      <span class="entry-text"><b>${esc(e.sale?.name||e.source||'Доход')}</b><small>${esc(hint)}</small></span>
-      <b class="entry-amount">+${fmt(e.cents)}</b>${icon('right',16)}
+      <span class="entry-text"><b>${esc(e.sale?.name||e.source||'Доход')}</b>${variantLine(e.sale)}<small>${esc(hint)}</small></span>
+      <b class="entry-amount ${e.cents<0?'loss':e.cents===0?'neutral':''}">${signedMoney(e.cents)}</b>${icon('right',16)}
     </button>`;
   }).join('')}</div>`;
 }
@@ -1339,7 +1367,7 @@ function historyPage(){
 function historyResults(){
   const q=query.trim().toLowerCase().replace(/\s+/g,' ');
   const list=ordered(state.entries.filter(e=>(historyAll||e.date.startsWith(month))&&(!q||
-    [e.source,e.note,e.sale?.name||'',e.date,dateTitle(e.date,true),e.date.split('-').reverse().join('.'),absMoney(e.cents),String(e.cents/100),String(e.cents/100).replace('.',',')].some(x=>x.toLowerCase().replace(/\s+/g,' ').includes(q)))));
+    [e.source,e.note,e.sale?e.sale.name+' '+e.sale.variant:'',e.date,dateTitle(e.date,true),e.date.split('-').reverse().join('.'),absMoney(e.cents),String(e.cents/100),String(e.cents/100).replace('.',',')].some(x=>x.toLowerCase().replace(/\s+/g,' ').includes(q)))));
   return `<div class="subtotal"><span>${entryCount(list.length)}</span><strong>${fmt(sum(list))}</strong></div>
     ${entryList(list.slice(0,limit),q?'Ничего не найдено':'Поступлений пока нет','all')}
     ${limit<list.length?'<button class="soft more" data-act="more">Показать ещё</button>':''}`;
@@ -1354,7 +1382,7 @@ function comparison(s){
   const countPart=(a,b)=>sum(a.entries.filter(e=>e.date<=b));
   const before=countPart(prior,until),current=partial?countPart(s,shift(s.first,same-1)):s.earned;
   if(!before)return 'Нет дохода за прошлый период для сравнения';
-  const change=(current-before)/before*100;
+  const change=(current-before)/Math.abs(before)*100;
   const text=change===0?'Без изменений':(change>0?'+':'−')+Math.abs(change).toLocaleString('ru-RU',{maximumFractionDigits:1})+' %';
   return `<b class="${change<0?'danger':'green'}">${privateMode?'••':text}</b> по сравнению с прошлым ${label}${partial?' · за '+dayCount(same):''}`;
 }
@@ -1367,8 +1395,11 @@ function statsPage(s){
   const metric=(label,val,caption)=>`<div><small>${label}</small>${moneyLabel(val)}<span>${caption}</span></div>`;
   const current=s.elapsed>0&&s.elapsed<s.length;
   const byDay=week.map((d,i)=>[d,[...s.days].filter(([k])=>weekday(k)===i).reduce((v,[,c])=>v+c,0)]);
-  const breakdown=(rows,total)=>rows.map(([name,value])=>`<div class="split"><div class="value-row"><span>${esc(name)}</span><b>${fmt(value)}</b></div>
-    <div class="track"><span style="width:${total?100*value/total:0}%"></span></div></div>`).join('');
+  const breakdown=rows=>{
+    const magnitude=rows.reduce((a,[,v])=>a+Math.abs(v),0);
+    return rows.map(([name,value])=>`<div class="split ${value<0?'loss':''}"><div class="value-row"><span>${esc(name)}</span><b>${fmt(value)}</b></div>
+      <div class="track"><span style="width:${magnitude?100*Math.abs(value)/magnitude:0}%"></span></div></div>`).join('');
+  };
   return `<div class="stats-page">
     <section class="card summary">
       ${cardHead('Статистика доходов',segmented([['month','Месяц'],['year','Год']],yearView?'year':'month','scope'))}
@@ -1376,7 +1407,7 @@ function statsPage(s){
       <div class="comparison">${comparison(s)}</div>
       <div class="metrics">
         ${metric('В среднем за день',s.average,dayCount(s.elapsed)+' с начала периода')}
-        ${metric('За день с доходом',s.active?s.total/s.active:0,dayCount(s.active)+' с поступлениями')}
+        ${metric('За активный день',s.active?s.total/s.active:0,dayCount(s.active)+' с записями')}
         ${metric('Лучший день',best?.[1]||0,best?dateTitle(best[0]):'Нет записей')}
         ${current?metric('Прогноз на '+(yearView?'год':'месяц'),s.average*s.length,'По среднему за день'):metric('Максимум за раз',earnings[n-1]||0,entryCount(n))}
       </div>
@@ -1386,9 +1417,9 @@ function statsPage(s){
       <div class="stack">${chartCard(s,true)}
         <section class="card">
           ${cardHead('Доход по источникам')}
-          ${sources.length?breakdown(sources,s.total):empty('При добавлении дохода можно указать источник')}
+          ${sources.length?breakdown(sources):empty('При добавлении дохода можно указать источник')}
         </section>
-        <details class="card" open><summary>По дням недели</summary>${breakdown(byDay,s.total)}</details>
+        <details class="card" open><summary>По дням недели</summary>${breakdown(byDay)}</details>
       </div>
       <div class="stack">
         <section class="card">
@@ -1578,18 +1609,19 @@ async function readBackup(file){
     if(!modal.open||!modal.querySelector('.data-menu'))return;
     const safe=validate(data,true);
     await verifyImages(safe.products);
-    if(modal.open&&modal.querySelector('.data-menu'))previewRestore(safe,false);
+    if(modal.open&&modal.querySelector('.data-menu'))previewRestore(safe,false,data.version===3&&safe.entries.some(e=>e.sale));
   }catch(e){
     notify(e instanceof SyntaxError?'Файл не читается. Выберите корректную копию JSON.':e.message||'Не удалось открыть файл.');
   }
 }
-function previewRestore(data,rollback){
+function previewRestore(data,rollback,recalculated=false){
   previewCopy=data;
   const merged=mergeCopy(data),newCount=merged.entries.length-state.entries.length,newGoals=Object.keys(merged.goals).length-Object.keys(state.goals).length;
   const canMerge=!blocked&&!rollback&&(state.entries.length>0||Object.keys(state.goals).length>0||state.products.length>0);
   const range=ordered(data.entries);
   const period=range.length?dateTitle(range[range.length-1].date,true)+' — '+dateTitle(range[0].date,true):'Без поступлений';
   show(rollback?'Вернуть прежние данные?':'Восстановление',`<p>${period}</p>${infoBlock(data)}
+    ${recalculated?'<p>В итог уже включена прибыль от продаж за вычетом закупки. Доходы, внесённые вручную, сохранены без изменений.</p>':''}
     <form id="restoreForm">
     ${canMerge?`<label class="choice"><input type="radio" name="mode" value="merge" checked><span><b>Объединить</b><small>Новых записей — ${newCount}, целей — ${newGoals}, новых карточек — ${merged.products.length-state.products.length}. Для совпавших товаров останутся местные цены и остатки за вычетом новых продаж. Текущие цели и тема сохранятся.</small></span></label>`:''}
     <label class="choice"><input type="radio" name="mode" value="replace" ${canMerge?'':'checked'}><span><b>Заменить данные</b><small>Текущие поступления (${state.entries.length}), цели (${Object.keys(state.goals).length}), товары, фото и тема будут заменены содержимым копии.</small></span></label>
@@ -1626,6 +1658,8 @@ Object.assign(paths,{
 let stockQuery='',draftPhoto='',photoJob=0;
 const stock=()=>state.products.filter(p=>p.qty>0);
 const findProduct=id=>state.products.find(p=>p.id===id);
+const productLabel=p=>[p.name,p.variant].filter(Boolean).join(' · ');
+const variantLine=p=>p?.variant?`<span class="product-variant">${esc(p.variant)}</span>`:'';
 const profitClass=value=>value<0?'danger':'green';
 const productCount=n=>n+' '+plural(n,'позиция','позиции','позиций');
 const parcelArt=`<svg viewBox="0 0 240 154" class="parcels" fill="none" aria-hidden="true">
@@ -1676,14 +1710,14 @@ function renderProducts(){
   $('page').innerHTML=`<div class="inventory">${totals}
     <section class="card stock-list"><div class="stock-heading">
       <div><h2>В наличии <span>${count} шт.</span></h2><span class="dim">${productCount(items.length)}</span></div>
-      <label class="search">${icon('search',18)}<input type="search" id="stockSearch" placeholder="Поиск по названию" aria-label="Поиск по названию" maxlength="100" value="${esc(stockQuery)}"></label>
+      <label class="search">${icon('search',18)}<input type="search" id="stockSearch" placeholder="Название, цвет или вкус" aria-label="Поиск по названию, цвету или вкусу" maxlength="181" value="${esc(stockQuery)}"></label>
     </div>
     <div id="stockRows"></div></section></div>`;
   fillProducts();
 }
 function filteredStock(){
-  const key=stockQuery.trim().toLowerCase();
-  return stock().filter(p=>p.name.toLowerCase().includes(key));
+  const key=productKey(stockQuery);
+  return stock().filter(p=>productKey(p.name+' '+p.variant).includes(key));
 }
 function fillProducts(){
   const items=filteredStock();
@@ -1692,11 +1726,12 @@ function fillProducts(){
 }
 function productRow(p){
   const diff=p.sell-p.buy;
-  const photo=p.photo?`<button class="product-photo" aria-label="Открыть фото · ${esc(p.name)}" data-act="view-photo" data-value="${p.id}"><img alt="${esc(p.name)}" data-pid="${p.id}"></button>`:
+  const label=esc(productLabel(p));
+  const photo=p.photo?`<button class="product-photo" aria-label="Открыть фото · ${label}" data-act="view-photo" data-value="${p.id}"><img alt="${label}" data-pid="${p.id}"></button>`:
     `<span class="product-photo fallback">${icon('products',33)}</span>`;
   return `<article class="product-row" data-product="${p.id}">
     ${photo}
-    <div class="product-text"><h3>${esc(p.name)}</h3>
+    <div class="product-text"><h3>${esc(p.name)}</h3>${variantLine(p)}
       <span class="qty-tag">${p.qty} шт.</span>
     </div>
     <div class="product-prices">
@@ -1705,8 +1740,8 @@ function productRow(p){
       <div><small>Прибыль за шт.</small><b class="${profitClass(diff)}">${fmt(diff)}</b></div>
     </div>
     <div class="product-actions">
-      <button class="soft" data-act="edit-product" data-value="${p.id}" title="Редактировать товар" aria-label="Редактировать товар · ${esc(p.name)}">${icon('edit',17)}<span>Изменить</span></button>
-      <button class="tint" data-act="sold" data-value="${p.id}" title="Продать одну единицу за ${fmt(p.sell)}">${icon('check',19)}Продано</button>
+      <button class="soft" data-act="edit-product" data-value="${p.id}" title="Редактировать товар" aria-label="Редактировать товар · ${label}">${icon('edit',17)}<span>Изменить</span></button>
+      <button class="tint" data-act="sold" data-value="${p.id}" aria-label="Продано · ${label}" title="Продать 1 шт. за ${fmt(p.sell)} · в доход ${signedMoney(diff)}">${icon('check',19)}Продано</button>
     </div>
   </article>`;
 }
@@ -1717,19 +1752,19 @@ function productShares(entries){
   let units=0,cash=0,cost=0;
   for(const e of entries){
     if(!e.sale)continue;
-    units++;cash+=e.cents;cost+=e.sale.buy;
-    const {productId,name}=e.sale;
+    units++;cash+=e.sale.sell;cost+=e.sale.buy;
+    const {productId,name,variant}=e.sale;
     let row=byId.get(productId);
     if(!row){
-      row={id:productId,name,count:0,date:e.date,createdAt:e.createdAt};
+      row={id:productId,name,variant,count:0,date:e.date,createdAt:e.createdAt};
       byId.set(productId,row);
     }
     row.count++;
     if(e.date>row.date||e.date===row.date&&e.createdAt>=row.createdAt){
-      row.name=name;row.date=e.date;row.createdAt=e.createdAt;
+      row.name=name;row.variant=variant;row.date=e.date;row.createdAt=e.createdAt;
     }
   }
-  const byName=(a,b)=>a.name.localeCompare(b.name,'ru',{numeric:true});
+  const byName=(a,b)=>productLabel(a).localeCompare(productLabel(b),'ru',{numeric:true});
   const rows=[...byId.values()].sort((a,b)=>b.count-a.count||byName(a,b));
   const unsold=stock().filter(p=>!byId.has(p.id)).sort(byName);
   const high=rows[0]?.count,low=rows[rows.length-1]?.count;
@@ -1751,7 +1786,7 @@ function salesReport(entries){
   const idle=unsold.length?`<details class="unsold" ${unsold.length<4?'open':''}>
     <summary><span>Без продаж · ${unsold.length}</span><b>0%</b>${icon('down',16)}</summary>
     <p>Сейчас в наличии, за выбранный период не продавались</p>
-    <div>${unsold.map(p=>`<span>${esc(p.name)}</span>`).join('')}</div>
+    <div>${unsold.map(p=>`<span>${esc(productLabel(p))}</span>`).join('')}</div>
     </details>`:'';
   if(!units)return `<section class="card share-card">${head}
     <p class="no-sales">За этот период продаж нет. Отметьте товар кнопкой «Продано», чтобы увидеть доли продаж.</p>${idle}</section>`;
@@ -1765,18 +1800,18 @@ function salesReport(entries){
   }).join(',');
   const names=new Map();
   for(const row of rows){
-    const key=productKey(row.name);
+    const key=productKey(productLabel(row));
     names.set(key,(names.get(key)||0)+1);
   }
   const products=new Map(state.products.map(p=>[p.id,p]));
   const line=(row,i)=>{
     const tag=row.rank==='top'?'Лидер':row.rank==='low'?'Реже всего':'';
     const p=products.get(row.id);
-    const similar=names.get(productKey(row.name))>1&&p;
+    const similar=names.get(productKey(productLabel(row)))>1&&p;
     const photo=similar&&p.photo?`<button class="variant-thumb" data-act="view-photo" data-value="${p.id}" aria-label="Фото товара · ${esc(row.name)}"><img class="variant-photo" alt="" data-pid="${p.id}"></button>`:'';
     const variant=similar?`<small class="variant">Закупка ${fmt(p.buy)} · Продажа ${fmt(p.sell)}</small>`:'';
     return `<div class="share-item" style="--item-color:${color(i)}">
-      <div class="share-name">${photo}<strong>${esc(row.name)}</strong>${tag?`<span class="share-tag share-${row.rank}">${tag}</span>`:''}</div>
+      <div class="share-name">${photo}<strong>${esc(row.name)}${variantLine(row)}</strong>${tag?`<span class="share-tag share-${row.rank}">${tag}</span>`:''}</div>
       <span class="share-count">${row.count} шт.</span><b class="share-percent">${percentLabel(row.share)}</b>
       ${variant}
       <div class="track"><span style="width:${row.share}%"></span></div>
@@ -1811,23 +1846,25 @@ function sellOne(id){
   if(!p?.qty)return;
   updateClock();
   const now=new Date();
-  const entry={id:uid(),date:dayKey(now),createdAt:now.getTime(),cents:p.sell,source:'Продажа товара',
-    note:p.name,sale:{productId:id,name:p.name,buy:p.buy}};
+  const entry={id:uid(),date:dayKey(now),createdAt:now.getTime(),cents:p.sell-p.buy,source:'Продажа товара',
+    note:p.name,sale:{productId:id,name:p.name,variant:p.variant,buy:p.buy,sell:p.sell}};
   const products=state.products.map(item=>item===p?{...item,qty:item.qty-1}:item);
   if(!commit({...state,products,entries:[...state.entries,entry]}))return;
   chooseMonth(entry.date.slice(0,7),entry.date);
-  if(!stock().some(item=>item.name.toLowerCase().includes(stockQuery.trim().toLowerCase())))stockQuery='';
+  if(!filteredStock().length)stockQuery='';
   render();
-  notify('Продано · +'+fmt(entry.cents)+' за сегодня',()=>reverseSale(entry.id));
+  const result=privateMode?'••••':entry.cents===0?'без прибыли':(entry.cents<0?'убыток ':'прибыль ')+fmt(Math.abs(entry.cents));
+  notify('Продано · '+result,()=>reverseSale(entry.id));
 }
 function saleDetails(e){
   const p=findProduct(e.sale.productId);
-  show('Продажа товара',`<div class="sale-info"><h3>${esc(e.sale.name)}</h3>
+  const change=e.cents===0?'не изменится':(e.cents<0?'увеличится':'уменьшится')+' на '+fmt(Math.abs(e.cents));
+  show('Продажа товара',`<div class="sale-info"><h3>${esc(e.sale.name)}</h3>${variantLine(e.sale)}
     <p>${dateTitle(e.date,true)} · 1 шт.</p>
     <div class="value-row"><span>Цена закупки</span><b>${fmt(e.sale.buy)}</b></div>
-    <div class="value-row"><span>Выручка</span><b>${fmt(e.cents)}</b></div>
-    <div class="value-row"><span>Прибыль</span><b class="${profitClass(e.cents-e.sale.buy)}">${fmt(e.cents-e.sale.buy)}</b></div>
-    <div class="explain">При отмене одна единица «${esc(p.name)}» вернётся в остатки, а доход за ${dateTitle(e.date)} уменьшится на ${fmt(e.cents)}.</div>
+    <div class="value-row"><span>Выручка</span><b>${fmt(e.sale.sell)}</b></div>
+    <div class="value-row"><span>Прибыль за шт.</span><b class="${profitClass(e.cents)}">${fmt(e.cents)}</b></div>
+    <div class="explain">При отмене одна единица «${esc(productLabel(p))}» вернётся в остатки, а доход за ${dateTitle(e.date)} ${change}.</div>
     <div class="form-end"><button class="soft" data-act="close">Закрыть</button><button class="red" data-act="undo-sale" data-value="${esc(e.id)}">Отменить продажу</button></div></div>`);
 }
 function reverseSale(id){
@@ -1843,10 +1880,10 @@ function reverseSale(id){
 function productKey(name){
   return name.normalize('NFC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('ru-RU');
 }
-async function matchingStock({name,buy,sell},photo,includeSoldOut=false){
-  const key=productKey(name);
+async function matchingStock({name,variant='',buy,sell},photo,includeSoldOut=false){
+  const key=productKey(name),attribute=productKey(variant);
   if(!key||buy===null||!sell)return null;
-  const options=state.products.filter(p=>p.buy===buy&&p.sell===sell&&productKey(p.name)===key);
+  const options=state.products.filter(p=>p.buy===buy&&p.sell===sell&&productKey(p.name)===key&&productKey(p.variant)===attribute);
   // Сначала сверяем наличие. После полной распродажи повторная поставка
   // того же товара продолжает прежнюю историю продаж.
   for(const available of includeSoldOut?[true,false]:[true]){
@@ -1893,7 +1930,8 @@ function productForm(id=''){
         <div class="dim" id="photoHint">Необязательно</div>
         <button type="button" class="link danger" id="clearPhoto" data-act="remove-photo" hidden>Убрать фото</button></div>
     </div>
-    <label>Название товара<input name="name" id="productName" maxlength="100" placeholder="Например, рюкзак" autocomplete="off" required value="${esc(p?.name||'')}" autofocus></label>
+    <label>Название товара<input name="name" id="productName" maxlength="100" placeholder="Например, «Сумка»" autocomplete="off" required value="${esc(p?.name||'')}" autofocus></label>
+    <label>Цвет или вкус <small class="optional-field">Необязательно</small><input name="variant" id="productVariant" maxlength="80" placeholder="«Синяя» или «Манго»" autocomplete="off" value="${esc(p?.variant||'')}"></label>
     <div class="product-fields">
       <label>Цена закупки<span><input id="buyPrice" name="buy" type="text" inputmode="decimal" required placeholder="0,00" autocomplete="off" maxlength="22" value="${price(p?.buy)}"><small>BYN</small></span></label>
       <label>Цена продажи<span><input id="sellPrice" name="sell" type="text" inputmode="decimal" required placeholder="0,00" autocomplete="off" maxlength="22" value="${price(p?.sell)}"><small>BYN</small></span></label>
@@ -1923,13 +1961,13 @@ function changeQuantity(by){
 }
 function readProductFields(){
   const buy=$('buyPrice').value.trim(),sell=$('sellPrice').value.trim(),qty=$('productQty').value.trim();
-  return {name:$('productName').value.trim(),buy:/^0+([.,]0{1,2})?$/.test(buy)?0:(parseAmount(buy)||null),sell:parseAmount(sell),qty:/^\d{1,9}$/.test(qty)?Number(qty):0};
+  return {name:$('productName').value.trim(),variant:cleanVariant($('productVariant').value),buy:/^0+([.,]0{1,2})?$/.test(buy)?0:(parseAmount(buy)||null),sell:parseAmount(sell),qty:/^\d{1,9}$/.test(qty)?Number(qty):0};
 }
 function updateProductPreview(){
   const fields=readProductFields(),{buy,sell,qty}=fields,box=$('productEstimate');
   previewRestock(fields);
   $('productError').hidden=true;
-  if(buy===null||!sell||!qty){box.textContent='Обе цены указываются за одну штуку. В доход пойдёт полная цена продажи.';return}
+  if(buy===null||!sell||!qty){box.textContent='Укажите цены за одну штуку. В доход попадёт разница между ценой продажи и закупки.';return}
   const diff=sell-buy;
   box.innerHTML=`<span>${diff<0?'Убыток':'Прибыль'} за штуку <b class="${profitClass(diff)}">${plain(Math.abs(diff))}</b></span>
     <span>За ${qty} шт. <b>${plain(Math.abs(diff)*qty)}</b></span>`;
@@ -1940,7 +1978,7 @@ function productError(msg,field){
 }
 async function saveProduct(form){
   if(form.dataset.busy||form.hidden||$('saveProduct').disabled)return;
-  const {name,buy,sell,qty}=readProductFields(),id=form.dataset.id;
+  const {name,variant,buy,sell,qty}=readProductFields(),id=form.dataset.id;
   if(!name)return productError('Укажите название товара.','productName');
   if(buy===null)return productError('Укажите цену закупки от 0 BYN с точностью до копейки.','buyPrice');
   if(!sell)return productError('Укажите положительную цену продажи с точностью до копейки.','sellPrice');
@@ -1952,7 +1990,7 @@ async function saveProduct(form){
     const photo=draftPhoto;
     if(!id){
       let existing;
-      try{existing=await matchingStock({name,buy,sell},photo,true)}
+      try{existing=await matchingStock({name,variant,buy,sell},photo,true)}
       catch{
         if(form.isConnected&&modal.open)productError('Не удалось проверить фото товара. Проверьте его в существующей карточке.');
         return;
@@ -1973,7 +2011,7 @@ async function saveProduct(form){
         return;
       }
     }
-    const [next]=await preparePhotos([{id:id||uid(),name,buy,sell,qty,photo}]);
+    const [next]=await preparePhotos([{id:id||uid(),name,variant,buy,sell,qty,photo}]);
     if(!form.isConnected||!modal.open){retirePictures([next],state.products);return}
     const products=id?state.products.map(item=>item.id===id?next:item):[next,...state.products];
     if(!commit({...state,products})){retirePictures([next],state.products);return}
@@ -1985,7 +2023,7 @@ function askProductRemoval(id){
   $('productForm').hidden=true;
   const box=$('confirmDeleteProduct');box.hidden=false;
   $('dialogTitle').textContent='Удалить товар?';
-  box.innerHTML=`<p>«${esc(p.name)}» · ${p.qty} шт. Все оставшиеся единицы будут удалены без поступления в доход. Прошлые продажи сохранятся.</p>
+  box.innerHTML=`<p>«${esc(productLabel(p))}» · ${p.qty} шт. Все оставшиеся единицы будут удалены без поступления в доход. Прошлые продажи сохранятся.</p>
     <div class="form-end"><button class="soft" data-act="keep-product">Отмена</button><button class="red" data-act="delete-product" data-value="${p.id}">Удалить</button></div>`;
 }
 function cancelProductRemoval(){
@@ -2061,7 +2099,7 @@ function photoTag(name){return `<img id="picture" alt="${esc(name)}">`}
 function showPhoto(id){
   const p=findProduct(id);
   if(!p?.photo)return;
-  show('Фото товара',`<div class="lightbox">${photoTag(p.name)}<h3>${esc(p.name)}</h3><p>${fmt(p.sell)} · в наличии ${p.qty} шт.</p></div>`);
+  show('Фото товара',`<div class="lightbox">${photoTag(productLabel(p))}<div><h3>${esc(p.name)}</h3>${variantLine(p)}</div><p>${fmt(p.sell)} · в наличии ${p.qty} шт.</p></div>`);
   fillImage($('picture'),p.photo);
 }
 function updatePhotoPreview(){
@@ -2160,7 +2198,7 @@ function retirePictures(older,newer,oldBackup){
   setTimeout(async()=>{
     try{
       const db=await openPictures();
-      for(const json of [localStorage.getItem(KEY),preRestore()]){
+      for(const json of [localStorage.getItem(KEY),preRestore(),localStorage.getItem(V3),localStorage.getItem(V3+'-before-restore')]){
         if(json===null)continue;
         for(const p of JSON.parse(json).products||[])candidates.delete(p.photo);
       }
@@ -2252,8 +2290,8 @@ async function renderCatalog(){
   const size=grid?4:6,pages=Math.max(1,Math.ceil(items.length/size));
   const index=catalog.index=Math.min(catalog.index,pages-1);
   catalog.pages=pages;
-  const visible=items.slice(index*size,(index+1)*size).map(({name,sell,qty:n,photo})=>({
-    name:name.trim().replace(/\s+/gu,' '),price:plain(sell),amount:qty?n+' шт.':'',photo
+  const visible=items.slice(index*size,(index+1)*size).map(({name,variant,sell,qty:n,photo})=>({
+    name:name.trim().replace(/\s+/gu,' '),variant,price:plain(sell),amount:qty?n+' шт.':'',photo
   }));
   const date=dayKey(new Date()),light=state.theme==='light';
   $('tools').innerHTML=`<div class="catalog-bar">
@@ -2292,7 +2330,7 @@ async function renderCatalog(){
     const artwork=await makeCatalogImage(visible,{grid,light,date,pages,index});
     if(job!==catalogJob||!catalog)return;
     const photo=new Image();
-    photo.alt='В наличии. '+visible.map(p=>[p.name,p.price,p.amount].filter(Boolean).join(' · ')).join(qty?' ':'. ');
+    photo.alt='В наличии. '+visible.map(p=>[p.name,p.variant,p.price,p.amount].filter(Boolean).join(' · ')).join(qty?' ':'. ');
     photo.src=artwork.url;
     photo.width=artwork.width;photo.height=artwork.height;
     sheet.replaceChildren(photo);
@@ -2306,7 +2344,7 @@ async function renderCatalog(){
     if(job!==catalogJob||!catalog)return;
     if(clean)togglePanel();
     sheet.innerHTML='<p class="catalog-loading">Не удалось подготовить PNG. Можно сделать скриншот списка.</p>'+
-      visible.map(p=>`<div class="catalog-basic"><span>${esc(p.name)} ${esc(p.amount)}</span><b>${esc(p.price)}</b></div>`).join('');
+      visible.map(p=>`<div class="catalog-basic"><span>${esc(p.name)}${variantLine(p)} ${esc(p.amount)}</span><b>${esc(p.price)}</b></div>`).join('');
   }
 }
 
@@ -2390,10 +2428,12 @@ async function makeCatalogImage(products,{grid,light,date,pages,index}){
   const cards=products.map((p,i)=>{
     // При трёх товарах последняя карточка занимает всю ширину.
     const wide=columns===2&&products.length===3&&i===2;
-    const lines=wrapName(ctx,p.name,wide?width-2*inset-coverHeight-92:titleWidth,lineSize);
+    const room=wide?width-2*inset-coverHeight-92:titleWidth;
+    const nameLines=wrapName(ctx,p.name,room,lineSize);
+    const lines=nameLines.concat(p.variant?wrapName(ctx,p.variant,room,39):[]);
     const h=wide?Math.max(coverHeight+38,lines.length*54+186)
       :grid?coverHeight+150+lines.length*54:Math.max(214,114+lines.length*57);
-    return {...p,img:images[i],lines,h,wide};
+    return {...p,img:images[i],lines,nameCount:nameLines.length,h,wide,room};
   });
   let y=inset+head+gap;
   for(let i=0;i<cards.length;i+=columns){
@@ -2417,18 +2457,22 @@ async function makeCatalogImage(products,{grid,light,date,pages,index}){
   ctx.restore();
   for(const p of cards){
     const {x,y,h,img,lines,price,amount}=p;
+    const drawTitle=(left,top,step)=>lines.forEach((line,j)=>{
+      const primary=j<p.nameCount;
+      catalogText(ctx,line,left,top+j*step,primary?lineSize:39,primary?theme.ink:theme.muted,'left',p.room,primary);
+    });
     drawRounded(ctx,x,y,p.wide?width-2*inset:cardWidth,h,38,theme.card);
     if(p.wide){
       drawProductPicture(ctx,img,x+19,y+(h-coverHeight)/2,coverHeight,coverHeight,theme);
       const left=x+coverHeight+60,room=width-2*inset-coverHeight-92;
       const top=y+(h-(lines.length-1)*54-(amount?157:91))/2;
-      lines.forEach((line,j)=>catalogText(ctx,line,left,top+j*54,lineSize,theme.ink,'left',room));
+      drawTitle(left,top,54);
       const baseline=top+(lines.length-1)*54+91;
       catalogText(ctx,price,left,baseline,48,theme.accent,'left',room);
       drawQuantity(ctx,amount,left,baseline+66,theme);
     }else if(grid){
       drawProductPicture(ctx,img,x+19,y+19,cardWidth-38,coverHeight,theme);
-      lines.forEach((line,j)=>catalogText(ctx,line,x+30,y+coverHeight+70+j*54,lineSize,theme.ink,'left',titleWidth));
+      drawTitle(x+30,y+coverHeight+70,54);
       const room=cardWidth-62;
       catalogFont(ctx,35,false);
       const qWidth=amount?ctx.measureText(amount).width+52:0;
@@ -2443,7 +2487,7 @@ async function makeCatalogImage(products,{grid,light,date,pages,index}){
     }else{
       drawProductPicture(ctx,img,x+23,y+(h-coverHeight)/2,coverHeight,coverHeight,theme);
       const textX=x+225,firstY=y+h/2-((lines.length-1)*57+72)/2;
-      lines.forEach((line,j)=>catalogText(ctx,line,textX,firstY+57*j,lineSize,theme.ink,'left',titleWidth));
+      drawTitle(textX,firstY,57);
       const baseY=firstY+57*(lines.length-1)+72;
       drawQuantity(ctx,amount,textX,baseY,theme);
       if(amount)catalogText(ctx,price,x+cardWidth-35,baseY,51,theme.accent,'right',titleWidth-316);
@@ -2544,12 +2588,12 @@ document.addEventListener('submit',e=>{
     case 'restoreForm':restore(form);break;
   }
 });
-window.addEventListener('storage',e=>{if(!e.key||e.key===KEY||e.key===V2||e.key===LEGACY)syncExternal()});
+window.addEventListener('storage',e=>{if(!e.key||[KEY,V3,V2,LEGACY].includes(e.key))syncExternal()});
 window.addEventListener('pageshow',()=>{syncExternal();updateClock()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncExternal();updateClock()}});
 setInterval(updateClock,30000);
 render();
-if(legacyLoaded)notify('Загружено из прежней версии · '+entryCount(state.entries.length));
+if(legacyLoaded)notify(state.entries.some(e=>e.sale)?'Доход от прошлых продаж пересчитан по прибыли':'Загружено из прежней версии · '+entryCount(state.entries.length));
 
 </script>
 </body>
